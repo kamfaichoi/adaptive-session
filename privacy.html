@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adaptive Session — Privacy Policy</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6;
+         max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1a1a1a; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 1.8em; }
+  .muted { color: #555; } a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<h1>Adaptive Session — Privacy Policy</h1>
+<p class="muted">Last updated: 17 December 2026</p>
+
+<p>Adaptive Session is an independent third-party companion for reviewing a selected Hevy routine against recorded workouts over 28 days and considering per-item Next Block proposals. It is not affiliated with or endorsed by Hevy and uses no Hevy logo or assets.</p>
+
+<h2>DEMO and real account data</h2>
+<p>The labelled DEMO uses synthetic data. Its approvals, batch write-back, read-back checks, and undo are simulated in browser memory and do not access or change a Hevy account. The real account path is available after you connect through Hevy OAuth.</p>
+
+<h2>Data accessed from Hevy</h2>
+<p>The OAuth application is configured for read-workout, modify-workout, read-routine, modify-routine, read-exercise, and read-profile scopes. The production Review reads workouts and routines through the server. The app can also read exercise templates/history and basic profile information such as your username.</p>
+<p>Review uses this data to show workout matching states, collection coverage, and metrics with their rules and limitations. Only Confirmed matches contribute to metrics. Recorded progress currently abstains because mixed exercise records are not safely comparable.</p>
+<p>Next Block writes only after explicit approval. You can accept or reject proposed items; the approved batch contains accepted valid items. The server checks the current routine baseline and allowed change bounds, then reads the routine back to verify the write. Undo restores the saved baseline when the routine has not changed since apply and verifies the restoration. Normal product use does not create or delete workouts.</p>
+
+<h2>What is stored</h2>
+<ul>
+  <li><strong>Account connection:</strong> Hevy user ID, username, token expiry, and access/refresh tokens. Tokens stay server-side and are encrypted at rest with AES-256-GCM.</li>
+  <li><strong>Session data:</strong> an opaque session cookie in your browser and a hashed session identifier on the server, along with the account association and CSRF/session metadata. The cookie is HttpOnly, SameSite=Lax, and Secure in production.</li>
+  <li><strong>OAuth state:</strong> short-lived state records used to validate the connection flow.</li>
+  <li><strong>Apply/undo records:</strong> the routine snapshot, routine and account identifiers, outcome status, and verification metadata needed for apply and undo.</li>
+  <li><strong>Operational logs:</strong> event names, timestamps, statuses, counts, and limited identifiers. The application audit log does not log OAuth tokens, authorization codes, secrets, or workout payloads.</li>
+</ul>
+<p>Workout and routine content is fetched when needed for the review; routine snapshots are retained for apply/undo. The app does not sell this data, use advertising or analytics trackers, or use Hevy data to train AI models.</p>
+
+<h2>Disconnecting</h2>
+<p>In the connected app, open Settings and choose <strong>Disconnect Hevy</strong>. This deletes the stored account/token record and the current server session and clears the session cookie. Disconnect does not remove existing apply/undo records or reverse changes already written to Hevy. For help with remaining records, use the <a href="support.html">support page</a>.</p>
+
+<h2>Security</h2>
+<p>The OAuth client secret and tokens remain on the server. Read proxy access is restricted to an endpoint allowlist. Routine writes are baseline-checked and bounded by server validation, with read-back verification and guarded undo. The production app is served over HTTPS.</p>
+
+<h2>Changes and contact</h2>
+<p>Updates will be reflected in the date on this page. Privacy questions can be sent through the <a href="support.html">support page</a>.</p>
+</body>
+</html>

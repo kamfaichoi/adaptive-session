@@ -1,0 +1,4311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-resolved-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Training Execution Intelligence — Independent third-party synthetic demo prototype.">
+<title>Training Execution Intelligence — Independent Companion Prototype</title>
+<style>
+  /* Colors calibrated to third-party measured values; not official Hevy tokens. No Hevy logo/assets. */
+  :root,
+  [data-theme="dark"] {
+    --bg-canvas: #0E1116;
+    --bg-card: #161B22;
+    --bg-secondary: #1F2630;
+    --bg-pressed: #283040;
+    --border-divider: #303844;
+
+    --text-primary: #F5F7FA;
+    --text-secondary: #A8B0BC;
+
+    --action-primary: #1E6FFF;
+    --action-button: #1D66E8; /* white text 5.10:1 (vs 4.40:1 on #1E6FFF) */
+    --action-primary-hover: #185CE0;
+    --action-tint-bg: rgba(30, 111, 255, 0.16);
+
+    --status-green: #2FBF71;
+    --status-green-bg: rgba(47, 191, 113, 0.15);
+    --status-gold: #F5B83D;
+    --status-gold-bg: rgba(245, 184, 61, 0.15);
+    --status-error: #F06B6B;
+    --status-error-bg: rgba(240, 107, 107, 0.15);
+    --status-info: #6EA8FF;
+    --status-info-bg: rgba(30, 111, 255, 0.16);
+
+    --chrome-frosted: rgba(14, 17, 22, 0.88);
+    --nav-frosted: rgba(22, 27, 34, 0.92);
+    --backdrop-scrim: rgba(6, 8, 12, 0.72);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.36);
+    --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  [data-theme="light"] {
+    --bg-canvas: #F7F9FB;
+    --bg-card: #FFFFFF;
+    --bg-secondary: #EFEFF2;
+    --bg-pressed: #E4E4E9;
+    --border-divider: #D9D9DE;
+
+    --text-primary: #191A1B;
+    --text-secondary: #6E7378;
+
+    --action-primary: #0072CC;
+    --action-button: #0072CC;
+    --action-primary-hover: #005CA8;
+    --action-tint-bg: #E5F3FF;
+
+    --status-green: #18794E;
+    --status-green-bg: #EAF6EF;
+    --status-gold: #8A5200;
+    --status-gold-bg: #FFF4D6;
+    --status-error: #B42318;
+    --status-error-bg: #FEF3F2;
+    --status-info: #0072CC;
+    --status-info-bg: #E5F3FF;
+
+    --chrome-frosted: rgba(247, 249, 251, 0.88);
+    --nav-frosted: rgba(255, 255, 255, 0.9);
+    --backdrop-scrim: rgba(25, 26, 27, 0.38);
+    --shadow-card: 0 1px 3px rgba(25, 26, 27, 0.05);
+    --shadow-seg: 0 1px 3px rgba(25, 26, 27, 0.14);
+    --shadow-float: 0 8px 24px rgba(25, 26, 27, 0.14);
+  }
+
+  @media (prefers-color-scheme: light) {
+    [data-theme="system"] {
+      --bg-canvas: #F7F9FB;
+      --bg-card: #FFFFFF;
+      --bg-secondary: #EFEFF2;
+      --bg-pressed: #E4E4E9;
+      --border-divider: #D9D9DE;
+
+      --text-primary: #191A1B;
+      --text-secondary: #6E7378;
+
+      --action-primary: #0072CC;
+      --action-button: #0072CC;
+      --action-primary-hover: #005CA8;
+      --action-tint-bg: #E5F3FF;
+
+      --status-green: #18794E;
+      --status-green-bg: #EAF6EF;
+      --status-gold: #8A5200;
+      --status-gold-bg: #FFF4D6;
+      --status-error: #B42318;
+      --status-error-bg: #FEF3F2;
+      --status-info: #0072CC;
+      --status-info-bg: #E5F3FF;
+
+      --chrome-frosted: rgba(247, 249, 251, 0.88);
+      --nav-frosted: rgba(255, 255, 255, 0.9);
+      --backdrop-scrim: rgba(25, 26, 27, 0.38);
+      --shadow-card: 0 1px 3px rgba(25, 26, 27, 0.05);
+      --shadow-seg: 0 1px 3px rgba(25, 26, 27, 0.14);
+      --shadow-float: 0 8px 24px rgba(25, 26, 27, 0.14);
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-theme="system"] {
+      --bg-canvas: #0E1116;
+      --bg-card: #161B22;
+      --bg-secondary: #1F2630;
+      --bg-pressed: #283040;
+      --border-divider: #303844;
+
+      --text-primary: #F5F7FA;
+      --text-secondary: #A8B0BC;
+
+      --action-primary: #1E6FFF;
+      --action-button: #1D66E8;
+      --action-primary-hover: #185CE0;
+      --action-tint-bg: rgba(30, 111, 255, 0.16);
+
+      --status-green: #2FBF71;
+      --status-green-bg: rgba(47, 191, 113, 0.15);
+      --status-gold: #F5B83D;
+      --status-gold-bg: rgba(245, 184, 61, 0.15);
+      --status-error: #F06B6B;
+      --status-error-bg: rgba(240, 107, 107, 0.15);
+      --status-info: #6EA8FF;
+      --status-info-bg: rgba(30, 111, 255, 0.16);
+
+      --chrome-frosted: rgba(14, 17, 22, 0.88);
+      --nav-frosted: rgba(22, 27, 34, 0.92);
+      --backdrop-scrim: rgba(6, 8, 12, 0.72);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.36);
+      --shadow-float: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  :root {
+    --radius-card: 12px;
+    --radius-btn: 10px;
+    --radius-badge: 8px;
+    --font-sans: Inter, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --trans: 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  button, select, input, textarea {
+    font: inherit;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled, select:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--action-primary);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 540px;
+    min-height: 100vh;
+    margin: 0 auto;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Top Chrome (16px side margins) */
+  .top-chrome {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    background: var(--chrome-frosted);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--border-divider);
+    padding: 10px 16px 12px;
+  }
+
+  .connection-banner {
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-divider);
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font: 12px/1.35 system-ui, sans-serif;
+  }
+
+  .connection-banner-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .connection-banner-title {
+    min-width: 0;
+    font-weight: 700;
+  }
+
+  .connection-banner-toggle {
+    flex: none;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid var(--border-divider);
+    border-radius: 7px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .connection-banner-content {
+    padding-top: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .connection-banner-content[hidden] {
+    display: none;
+  }
+
+  .connection-banner a {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--action-primary);
+    font-weight: 600;
+  }
+
+  .chrome-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .product-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-secondary);
+  }
+
+  /* 36px Visual Segmented Control with >=44px Touch Hit Area */
+  .segmented {
+    display: flex;
+    align-items: stretch;
+    height: 36px;
+    background: var(--bg-secondary);
+    padding: 2px;
+    border-radius: var(--radius-btn);
+    gap: 2px;
+    width: 100%;
+    margin: 4px 0;
+  }
+
+  .seg-btn {
+    flex: 1;
+    position: relative;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background var(--trans), color var(--trans), box-shadow var(--trans);
+  }
+
+  .seg-btn::after {
+    content: "";
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: 0;
+    right: 0;
+  }
+
+  .seg-btn:hover:not(:disabled) {
+    color: var(--text-primary);
+  }
+
+  .seg-btn[aria-pressed="true"], .seg-btn.active {
+    background: var(--bg-card);
+    color: var(--action-primary);
+    box-shadow: var(--shadow-seg);
+  }
+
+  .edv-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.85;
+  }
+
+  /* Main Container: 16px side margins, 20px section gap, 12px card gap */
+  .main-content {
+    flex: 1;
+    padding: 16px 16px calc(84px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .main-content.has-sticky-bar {
+    padding-bottom: calc(204px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .screen-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .screen-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .screen-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .section-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* Cards: 16px padding, 12px radius */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-card);
+    padding: 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-grouped {
+    background: var(--bg-card);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .well-secondary {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-btn);
+    padding: 12px;
+  }
+
+  /* Status Badges: 8px radius, always icon + text */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: var(--radius-badge);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
+  .status-badge svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .tone-green {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+  }
+
+  .tone-gold {
+    background: var(--status-gold-bg);
+    color: var(--status-gold);
+  }
+
+  .tone-error {
+    background: var(--status-error-bg);
+    color: var(--status-error);
+  }
+
+  .tone-info {
+    background: var(--status-info-bg);
+    color: var(--status-info);
+  }
+
+  .tone-neutral {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-divider);
+  }
+
+  /* Buttons: Primary 48px, Secondary 44px, Radius 10px */
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: var(--radius-btn);
+    background: var(--action-button);
+    border: 1px solid var(--action-button);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: background var(--trans), transform var(--trans);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .btn-secondary {
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: var(--radius-btn);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-divider);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: background var(--trans), border-color var(--trans);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-pressed);
+  }
+
+  .btn-outline {
+    min-height: 48px;
+    padding: 10px 16px;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    border: 1px solid var(--border-divider);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: background var(--trans);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--bg-secondary);
+  }
+
+  .btn-text {
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: var(--radius-btn);
+    background: transparent;
+    color: var(--action-primary);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background var(--trans);
+  }
+
+  .btn-text:hover:not(:disabled) {
+    background: var(--bg-secondary);
+  }
+
+  /* Filter & Switcher Chips (>=44px touch target) */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius-btn);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-divider);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background var(--trans), color var(--trans), border-color var(--trans);
+  }
+
+  .chip:hover:not(:disabled) {
+    background: var(--bg-pressed);
+    color: var(--text-primary);
+  }
+
+  .chip[aria-pressed="true"], .chip.active {
+    background: var(--action-primary);
+    border-color: var(--action-primary);
+    color: #FFFFFF;
+  }
+
+  /* Overview Workout Summary & 3 Metric Cards */
+  .summary-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .stat-cell {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-btn);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .metric-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .metric-trigger {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .metric-trigger:active {
+    opacity: 0.9;
+  }
+
+  .metric-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .metric-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .metric-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .metric-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .metric-value {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .metric-value.insufficient {
+    color: var(--text-secondary);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--action-primary);
+    transition: width 320ms ease;
+  }
+
+  .chevron-glyph {
+    font-size: 18px;
+    color: var(--text-secondary);
+    transition: transform var(--trans);
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .chevron-glyph.open {
+    transform: rotate(90deg);
+  }
+
+  .metric-drawer {
+    border-top: 1px solid var(--border-divider);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .kv-box {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-btn);
+    padding: 10px;
+  }
+
+  .kv-key {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+  }
+
+  .kv-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .detail-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .detail-text strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .mono-block {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-btn);
+    padding: 10px;
+    color: var(--text-primary);
+    overflow-x: auto;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Native Select */
+  .select-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  .native-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 34px 10px 12px;
+    border-radius: var(--radius-btn);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-divider);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .select-chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  /* 28-Day Calendar Matrix */
+  .cal-weekdays, .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .cal-wd {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding-bottom: 4px;
+  }
+
+  .cal-cell {
+    min-height: 44px;
+    border-radius: var(--radius-badge);
+    border: 1px solid transparent;
+    background: var(--bg-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-primary);
+    gap: 3px;
+    transition: background var(--trans), border-color var(--trans);
+  }
+
+  .cal-cell:hover:not(:disabled) {
+    border-color: var(--action-primary);
+  }
+
+  .cal-cell.out-window {
+    opacity: 0.35;
+    background: transparent;
+    border: 1px dashed var(--border-divider);
+  }
+
+  .cal-cell.has-rec {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+    font-weight: 700;
+  }
+
+  .cal-cell.has-missed {
+    background: var(--status-gold-bg);
+    color: var(--status-gold);
+    font-weight: 600;
+  }
+
+  .cal-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Grouped List Rows (Sessions & Settings, >=52px) */
+  .grouped-row {
+    width: 100%;
+    min-height: 54px;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-divider);
+    transition: background var(--trans);
+  }
+
+  .grouped-row:last-child {
+    border-bottom: none;
+  }
+
+  button.grouped-row:hover:not(:disabled) {
+    background: var(--bg-secondary);
+  }
+
+  button.grouped-row:active:not(:disabled) {
+    background: var(--bg-pressed);
+  }
+
+  .row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .row-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .row-title.destructive-text {
+    color: var(--status-error);
+  }
+
+  .row-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .row-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Native Exercise Set Table (Review) & Set Diff Table (Next Block) */
+  .exercise-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+
+  .exercise-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .exercise-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .exercise-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--action-primary);
+    margin: 0;
+  }
+
+  .exercise-slot {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .pva-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pva-box {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-btn);
+    padding: 9px 11px;
+  }
+
+  .pva-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+  }
+
+  .pva-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .pva-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  .set-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+
+  .set-table th {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    padding: 6px 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-divider);
+  }
+
+  .set-table th:last-child,
+  .set-table td:last-child {
+    text-align: right;
+  }
+
+  .set-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border-divider);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+
+  .set-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .set-table tr.row-completed {
+    background: rgba(53, 184, 107, 0.06);
+  }
+
+  .set-num-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--bg-secondary);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .check-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: var(--radius-badge);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .check-pill.done {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+  }
+
+  .check-pill.split {
+    background: var(--status-gold-bg);
+    color: var(--status-gold);
+  }
+
+  .check-pill.missed {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+  }
+
+  .delta-pos {
+    color: var(--action-primary);
+    font-weight: 700;
+  }
+
+  .delta-gold {
+    color: var(--status-gold);
+    font-weight: 700;
+  }
+
+  .delta-same {
+    color: var(--text-secondary);
+  }
+
+  .evidence-toggle-bar {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-divider);
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background var(--trans), color var(--trans);
+  }
+
+  .evidence-toggle-bar:hover {
+    background: var(--bg-pressed);
+    color: var(--text-primary);
+  }
+
+  .evidence-drawer {
+    width: 100%;
+    border-top: 1px solid var(--border-divider);
+    background: var(--bg-canvas);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Notices & Banners */
+  .callout-box {
+    border-radius: var(--radius-btn);
+    padding: 12px;
+    border: 1px solid var(--border-divider);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .callout-gold {
+    background: var(--status-gold-bg);
+    border-color: rgba(229, 185, 76, 0.35);
+    color: var(--text-primary);
+  }
+
+  .callout-gold strong {
+    color: var(--status-gold);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .callout-green {
+    background: var(--status-green-bg);
+    border-color: rgba(53, 184, 107, 0.35);
+  }
+
+  .callout-error {
+    background: var(--status-error-bg);
+    border-color: rgba(240, 107, 107, 0.35);
+  }
+
+  .callout-info {
+    background: var(--status-info-bg);
+    border-color: rgba(30, 111, 255, 0.35);
+  }
+
+  /* Next Block Proposal Controls */
+  .prop-card.gate-locked {
+    opacity: 0.58;
+  }
+
+  .prop-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .prop-sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .check-list {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .check-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--text-secondary);
+  }
+
+  /* Whole-Row Switch */
+  .toggle-switch {
+    width: 50px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--border-divider);
+    position: relative;
+    flex-shrink: 0;
+    display: inline-block;
+    transition: background var(--trans);
+  }
+
+  .toggle-switch.on {
+    background: var(--action-primary);
+  }
+
+  .toggle-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    transition: transform var(--trans);
+  }
+
+  .toggle-switch.on .toggle-knob {
+    transform: translateX(20px);
+  }
+
+  /* Stepper, Spinner, Skeleton */
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(168, 176, 188, 0.3);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    display: inline-block;
+    animation: spin 0.75s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .skeleton {
+    height: 60px;
+    border-radius: var(--radius-btn);
+    background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--bg-pressed) 50%, var(--bg-secondary) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .stepper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-btn);
+    background: var(--bg-secondary);
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .step-item.active {
+    background: var(--action-tint-bg);
+    color: var(--action-primary);
+    font-weight: 600;
+  }
+
+  .step-item.done {
+    background: var(--status-green-bg);
+    color: var(--status-green);
+    font-weight: 600;
+  }
+
+  .copy-area {
+    width: 100%;
+    min-height: 120px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-btn);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 10px;
+    resize: vertical;
+  }
+
+  .state-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-divider);
+    border-radius: var(--radius-card);
+    padding: 24px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .state-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .state-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin: 0;
+    max-width: 420px;
+  }
+
+  /* Independent Third-Party Footer Note */
+  .app-footer-note {
+    padding: 12px 4px 4px;
+    border-top: 1px solid var(--border-divider);
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  /* Sticky Write-Back Bar Above 56px Bottom Nav */
+  .sticky-writebar {
+    position: fixed;
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 540px;
+    background: var(--nav-frosted);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-top: 1px solid var(--border-divider);
+    padding: 10px 16px;
+    z-index: 39;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sticky-writebar[hidden] {
+    display: none;
+  }
+
+  .writebar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .writebar-count {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .writebar-demo-note {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--status-gold);
+    background: var(--status-gold-bg);
+    padding: 5px 10px;
+    border-radius: var(--radius-badge);
+    line-height: 1.35;
+  }
+
+  /* Bottom Navigation: 56px + safe-area inset, never hidden */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 540px;
+    min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+    background: var(--nav-frosted);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    border-top: 1px solid var(--border-divider);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+  }
+
+  .nav-btn {
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: var(--radius-btn);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    position: relative;
+    transition: color var(--trans);
+  }
+
+  .nav-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .nav-btn[aria-current="page"] {
+    color: var(--action-primary);
+  }
+
+  .nav-icon {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: calc(50% - 21px);
+    background: var(--action-primary);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 0 5px;
+    border-radius: 999px;
+    line-height: 16px;
+  }
+
+  /* Modal Sheet */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--backdrop-scrim);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 60;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 0 0;
+  }
+
+  @media (min-width: 580px) {
+    .modal-backdrop {
+      align-items: center;
+      padding: 20px;
+    }
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-divider);
+    border-radius: 16px 16px 0 0;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 580px) {
+    .modal-sheet {
+      border-radius: 14px;
+    }
+  }
+
+  .modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-divider);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg-card);
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Top Floating Toast */
+  .toast-region {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 508px;
+    z-index: 55;
+    pointer-events: none;
+  }
+
+  .toast {
+    pointer-events: auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-divider);
+    box-shadow: var(--shadow-float);
+    border-radius: var(--radius-card);
+    padding: 8px 10px 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .toast-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .toast-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-btn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .toast-btn-undo {
+    background: var(--action-tint-bg);
+    color: var(--action-primary);
+  }
+
+  .toast-btn-close {
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="top-chrome">
+    <div class="chrome-meta-row">
+      <span class="product-kicker">Training Execution Intelligence · Independent Tool</span>
+      <span class="status-badge tone-gold" data-track-badge title="All sessions, routines, and logs are synthetic local objects">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 4.8h.01"/></svg>
+        <span>Synthetic demo data</span>
+      </span>
+    </div>
+    <div class="segmented" role="navigation" aria-label="Explain Decide Verify workflow stages">
+      <button type="button" class="seg-btn" id="edv-explain" data-action="edv-jump" data-stage="explain">
+        <span class="edv-num">01</span><span>Explain</span>
+      </button>
+      <button type="button" class="seg-btn" id="edv-decide" data-action="edv-jump" data-stage="decide">
+        <span class="edv-num">02</span><span>Decide</span>
+      </button>
+      <button type="button" class="seg-btn" id="edv-verify" data-action="edv-jump" data-stage="verify">
+        <span class="edv-num">03</span><span>Verify</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="main-content" tabindex="-1" aria-live="off"></main>
+
+  <aside id="sticky-writebar" class="sticky-writebar" aria-label="Simulated write-back bar" hidden></aside>
+
+  <div id="toast-root" class="toast-region" role="status" aria-live="polite"></div>
+
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-btn" id="nav-overview" data-action="nav-tab" data-tab="overview" aria-current="page">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-review" data-action="nav-tab" data-tab="review">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <span>Review</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-next" data-action="nav-tab" data-tab="next">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <span>Next Block</span>
+      <span id="nav-next-badge" class="nav-badge" hidden>0</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-settings" data-action="nav-tab" data-tab="settings">
+      <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+</div>
+
+<div id="modal-root"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const WINDOW_LABEL = "Nov 19 – Dec 16, 2026";
+  const WINDOW_DAYS = 28;
+
+  const PERIOD_META = {
+    "7d": { id: "7d", shortLabel: "7D", rangeLabel: "Dec 10 – Dec 16, 2026", days: 7, totalSetsFactor: 0.25 },
+    "28d": { id: "28d", shortLabel: "28D", rangeLabel: "Nov 19 – Dec 16, 2026", days: 28, totalSetsFactor: 1 },
+    "90d": { id: "90d", shortLabel: "90D", rangeLabel: "Sep 18 – Dec 16, 2026", days: 90, totalSetsFactor: 3.1 }
+  };
+
+  const ROUTINES = {
+    ul_4d: {
+      id: "ul_4d",
+      name: "Upper / Lower 4-Day (Block 4)",
+      cadence: "4 sessions / week · 16 planned in 28d",
+      revision: "rev_14",
+      plannedSessions28d: 16,
+      recordedSessions28d: 14,
+      recordedSessionsStale: 10,
+      comparableLoadPct: 4.2,
+      comparableSampleSets: 54,
+      progressNum: 4,
+      progressDen: 6,
+      progressEnough: true,
+      loadEnough: true,
+      totalVol28dKg: 84620,
+      totalSets28d: 132,
+      periods: {
+        "7d": { planned: 4, recorded: 4, stale: 0, loadEnough: false, loadPct: null, sampleSets: 14, progEnough: false, progNum: 0, progDen: 6 },
+        "28d": { planned: 16, recorded: 14, stale: 10, loadEnough: true, loadPct: 4.2, sampleSets: 54, progEnough: true, progNum: 4, progDen: 6 },
+        "90d": { planned: 52, recorded: 44, stale: 40, loadEnough: true, loadPct: 9.6, sampleSets: 168, progEnough: true, progNum: 5, progDen: 6 }
+      },
+      missedDates: ["2026-11-26", "2026-12-03"],
+      items: [
+        {
+          id: "ul_bp",
+          name: "Barbell Bench Press",
+          slot: "Upper A · Slot 1",
+          status: "Confirmed",
+          planSets: 4,
+          planReps: "6–8",
+          planKg: 80,
+          actExposures: 4,
+          actSetsDone: 16,
+          actSetsPlan: 16,
+          actRepSummary: "8, 8, 8, 8 reps",
+          actKg: 80,
+          latestSetRows: [
+            { kg: 80, reps: "8", state: "done", label: "Completed" },
+            { kg: 80, reps: "8", state: "done", label: "Completed" },
+            { kg: 80, reps: "8", state: "done", label: "Completed" },
+            { kg: 80, reps: "8", state: "done", label: "Completed" }
+          ],
+          rationale: "4/4 exposures linked directly via routine_item_id and exact template ex_bb_bench.",
+          timestamps: ["2026-11-20T18:02Z", "2026-11-27T17:54Z", "2026-12-04T18:10Z", "2026-12-11T18:04Z"],
+          fields: { routine_item_id: "ri_ul4_01", exercise_template_id: "ex_bb_bench", matched_workouts: 4, set_variance: "low" },
+          holdReason: null
+        },
+        {
+          id: "ul_sq",
+          name: "Back Squat",
+          slot: "Lower A · Slot 1",
+          status: "Confirmed",
+          planSets: 4,
+          planReps: "5–6",
+          planKg: 115,
+          actExposures: 4,
+          actSetsDone: 16,
+          actSetsPlan: 16,
+          actRepSummary: "6, 6, 6, 5 reps",
+          actKg: 115,
+          latestSetRows: [
+            { kg: 115, reps: "6", state: "done", label: "Completed" },
+            { kg: 115, reps: "6", state: "done", label: "Completed" },
+            { kg: 115, reps: "6", state: "done", label: "Completed" },
+            { kg: 115, reps: "5", state: "done", label: "Completed" }
+          ],
+          rationale: "4/4 exposures matched via routine_item_id ri_ul4_05 with consistent barbell setup.",
+          timestamps: ["2026-11-21T10:14Z", "2026-11-28T10:30Z", "2026-12-05T10:18Z", "2026-12-12T10:20Z"],
+          fields: { routine_item_id: "ri_ul4_05", exercise_template_id: "ex_bb_squat", matched_workouts: 4, set_variance: "low" },
+          holdReason: null
+        },
+        {
+          id: "ul_rdl",
+          name: "Romanian Deadlift",
+          slot: "Lower B · Slot 1",
+          status: "Confirmed",
+          planSets: 4,
+          planReps: "8–10",
+          planKg: 100,
+          actExposures: 4,
+          actSetsDone: 13,
+          actSetsPlan: 16,
+          actRepSummary: "10, 10, 9 (3 sets)",
+          actKg: 100,
+          latestSetRows: [
+            { kg: 100, reps: "10", state: "done", label: "Completed" },
+            { kg: 100, reps: "10", state: "done", label: "Completed" },
+            { kg: 100, reps: "9", state: "done", label: "Completed" },
+            { kg: null, reps: "—", state: "missed", label: "Omitted" }
+          ],
+          rationale: "Confirmed template link across 4 Lower B logs; set 4 omitted in 3 of 4 recorded sessions.",
+          timestamps: ["2026-11-24T18:15Z", "2026-12-01T18:22Z", "2026-12-08T18:15Z", "2026-12-15T18:12Z"],
+          fields: { routine_item_id: "ri_ul4_09", exercise_template_id: "ex_bb_rdl", recorded_sets: "13/16", completion_ratio: 0.81 },
+          holdReason: null
+        },
+        {
+          id: "ul_row",
+          name: "Seated Cable Row",
+          slot: "Upper B · Slot 2",
+          status: "Estimated",
+          planSets: 3,
+          planReps: "10–12",
+          planKg: 65,
+          actExposures: 3,
+          actSetsDone: 9,
+          actSetsPlan: 9,
+          actRepSummary: "12, 12, 12 reps",
+          actKg: 65,
+          latestSetRows: [
+            { kg: 65, reps: "12", state: "done", label: "Completed" },
+            { kg: 65, reps: "12", state: "done", label: "Completed" },
+            { kg: 65, reps: "12", state: "done", label: "Completed" }
+          ],
+          rationale: "Logged as ad-hoc exercise without routine_item_id; matched by movement slot (horizontal_pull_cable) and load scale (confidence 0.87).",
+          timestamps: ["2026-11-23T17:58Z", "2026-11-30T18:06Z", "2026-12-14T17:48Z"],
+          fields: { routine_item_id: null, inferred_from: "ex_cable_row_vbar", match_heuristic: "slot+load_continuity", confidence: 0.87 },
+          holdReason: null
+        },
+        {
+          id: "ul_ohp",
+          name: "Overhead Barbell Press",
+          slot: "Upper B · Slot 1",
+          status: "Confirmed",
+          planSets: 3,
+          planReps: "6–8",
+          planKg: 55,
+          actExposures: 3,
+          actSetsDone: 9,
+          actSetsPlan: 9,
+          actRepSummary: "5, 5, 4 reps",
+          actKg: 55,
+          latestSetRows: [
+            { kg: 55, reps: "5", state: "done", label: "Completed" },
+            { kg: 55, reps: "5", state: "done", label: "Completed" },
+            { kg: 55, reps: "4", state: "done", label: "Completed" }
+          ],
+          rationale: "Confirmed template link across all 3 recorded Upper B sessions (Dec 03 session missed).",
+          timestamps: ["2026-11-23T17:38Z", "2026-11-30T17:42Z", "2026-12-14T17:26Z"],
+          fields: { routine_item_id: "ri_ul4_07", exercise_template_id: "ex_bb_ohp", below_rep_floor_sessions: 3 },
+          holdReason: null
+        },
+        {
+          id: "ul_inc",
+          name: "Incline Dumbbell Press",
+          slot: "Upper A · Slot 2",
+          status: "Ambiguous",
+          planSets: 3,
+          planReps: "8–10",
+          planKg: 30,
+          actExposures: 2,
+          actSetsDone: 6,
+          actSetsPlan: 12,
+          actRepSummary: "Split: DB / Machine",
+          actKg: 30,
+          latestSetRows: [
+            { kg: 70, reps: "10", state: "split", label: "Machine" },
+            { kg: 70, reps: "10", state: "split", label: "Machine" },
+            { kg: 70, reps: "9", state: "split", label: "Machine" }
+          ],
+          rationale: "Two Upper A sessions recorded Incline DB Press (30 kg) and two recorded Plate-Loaded Incline Press (70 kg) in the same slot without routine_item_id.",
+          timestamps: ["2026-11-20T18:24Z", "2026-11-27T18:19Z", "2026-12-04T18:33Z", "2026-12-11T18:27Z"],
+          fields: { candidate_a: "ex_db_incline (n=2)", candidate_b: "ex_mach_incline (n=2)", conflict: "incompatible_leverage_scale" },
+          holdReason: "Candidate sets are split across two non-equivalent implements (dumbbell vs machine), leaving only 2 comparable exposures per tool (minimum threshold: 3). Not enough data to judge progression."
+        },
+        {
+          id: "ul_calf",
+          name: "Standing Calf Raise",
+          slot: "Lower B · Slot 3",
+          status: "Unmatched",
+          planSets: 3,
+          planReps: "12–15",
+          planKg: 70,
+          actExposures: 0,
+          actSetsDone: 0,
+          actSetsPlan: 12,
+          actRepSummary: "0 sets recorded",
+          actKg: null,
+          latestSetRows: [
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" },
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" },
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" }
+          ],
+          rationale: "Planned slot ri_ul4_11 had 0 recorded sets across 4 Lower B workouts; Seated Leg Curl extra sets appeared instead.",
+          timestamps: ["2026-11-24", "2026-12-01", "2026-12-08", "2026-12-15"],
+          fields: { routine_item_id: "ri_ul4_11", observed_exposures: 0, unlinked_in_session: "ex_seated_leg_curl (+2 sets)" },
+          holdReason: "Zero recorded exposures in the 28-day window. Cannot distinguish equipment unavailability from intentional omission; holding baseline parameters without judgment."
+        }
+      ],
+      proposals: [
+        {
+          id: "prop_bp",
+          itemId: "ul_bp",
+          name: "Barbell Bench Press",
+          slot: "Upper A · Confirmed (n=4)",
+          summaryTag: "Minimal Load +2.5 kg",
+          baseSets: 4, baseReps: "6–8", baseKg: 80,
+          nextSets: 4, nextReps: "6–8", nextKg: 82.5,
+          explain: "Observed 16/16 planned work sets across 4 confirmed sessions; every set in the most recent 2 sessions hit the top of the 6–8 rep range at 80 kg.",
+          decide: "Apply smallest standard barbell increment (+2.5 kg) while keeping sets (4) and rep target (6–8) unchanged.",
+          verify: "Check next 3 Upper A exposures to confirm working reps remain >= 6 per set."
+        },
+        {
+          id: "prop_rdl",
+          itemId: "ul_rdl",
+          name: "Romanian Deadlift",
+          slot: "Lower B · Confirmed (n=4)",
+          summaryTag: "Align Sets 4 → 3",
+          baseSets: 4, baseReps: "8–10", baseKg: 100,
+          nextSets: 3, nextReps: "8–10", nextKg: 100,
+          explain: "Set 4 was omitted in 3 of 4 confirmed sessions, while sets 1–3 consistently recorded 9–10 reps at 100 kg (13/16 planned sets recorded).",
+          decide: "Adjust planned set count from 4 to 3 sets to match observed repeatable execution; hold load at 100 kg.",
+          verify: "Verify 3/3 set completion rate across next 3 Lower B sessions."
+        },
+        {
+          id: "prop_row",
+          itemId: "ul_row",
+          name: "Seated Cable Row",
+          slot: "Upper B · Estimated (n=3)",
+          summaryTag: "Minimal Load +2.5 kg",
+          baseSets: 3, baseReps: "10–12", baseKg: 65,
+          nextSets: 3, nextReps: "10–12", nextKg: 67.5,
+          explain: "3 comparable exposures recorded 12, 12, 12 reps at 65 kg on the same stack scale (estimated slot match confidence 0.87).",
+          decide: "Propose +2.5 kg pin/micro increment while holding 3 × 10–12 structure constant.",
+          verify: "Confirm explicit routine_item_id link on read-back and >= 10 reps on set 1–3."
+        },
+        {
+          id: "prop_ohp",
+          itemId: "ul_ohp",
+          name: "Overhead Barbell Press",
+          slot: "Upper B · Confirmed (n=3)",
+          summaryTag: "Minimal Load -2.5 kg",
+          baseSets: 3, baseReps: "6–8", baseKg: 55,
+          nextSets: 3, nextReps: "6–8", nextKg: 52.5,
+          explain: "Recorded reps fell below the 6-rep target floor (5, 5, 4 reps at 55 kg) across all 3 observed Upper B exposures.",
+          decide: "Reduce planned working load by 2.5 kg (55 → 52.5 kg) to align target load with the planned 6–8 rep band.",
+          verify: "Observe whether sets 1–3 re-enter 6–8 reps across next 3 exposures."
+        }
+      ],
+      sessions: [
+        {
+          id: "wk_914", date: "2026-12-15", time: "18:12", title: "Lower B — Hinge & Unilateral",
+          duration: "53 min", matchBadge: "Confirmed", setsDone: 9, setsPlan: 13, volKg: 6240,
+          exercises: [
+            { itemId: "ul_rdl", name: "Romanian Deadlift", status: "Confirmed", planned: "4 × 8–10 @ 100 kg", planKg: 100, planReps: "8–10", planSets: 4, recorded: [[100, 10], [100, 10], [100, 9]], note: "Set 4 not recorded." },
+            { itemId: "ul_sq", name: "Bulgarian Split Squat", status: "Confirmed", planned: "3 × 10 @ 24 kg", planKg: 24, planReps: "10", planSets: 3, recorded: [[24, 10], [24, 10], [24, 10]], note: "Matched all 3 planned sets." },
+            { itemId: "ul_calf", name: "Standing Calf Raise", status: "Unmatched", planned: "3 × 12–15 @ 70 kg", planKg: 70, planReps: "12–15", planSets: 3, recorded: [], note: "0 sets recorded; 3 sets Seated Leg Curl (55 kg × 12) logged unlinked." }
+          ]
+        },
+        {
+          id: "wk_913", date: "2026-12-14", time: "17:48", title: "Upper B — Overhead & Pull",
+          duration: "51 min", matchBadge: "Estimated", setsDone: 9, setsPlan: 9, volKg: 4890,
+          exercises: [
+            { itemId: "ul_ohp", name: "Overhead Barbell Press", status: "Confirmed", planned: "3 × 6–8 @ 55 kg", planKg: 55, planReps: "6–8", planSets: 3, recorded: [[55, 5], [55, 5], [55, 4]], note: "All 3 sets recorded below 6-rep floor." },
+            { itemId: "ul_row", name: "Seated Cable Row", status: "Estimated", planned: "3 × 10–12 @ 65 kg", planKg: 65, planReps: "10–12", planSets: 3, recorded: [[65, 12], [65, 12], [65, 12]], note: "Logged without routine_item_id; matched via horizontal pull slot." },
+            { itemId: "ul_bp", name: "Weighted Chin-Up", status: "Confirmed", planned: "3 × 6–8 @ 10 kg", planKg: 10, planReps: "6–8", planSets: 3, recorded: [[10, 8], [10, 7], [10, 7]], note: "Added load recorded cleanly." }
+          ]
+        },
+        {
+          id: "wk_912", date: "2026-12-12", time: "10:20", title: "Lower A — Squat Focus",
+          duration: "58 min", matchBadge: "Confirmed", setsDone: 10, setsPlan: 10, volKg: 7310,
+          exercises: [
+            { itemId: "ul_sq", name: "Back Squat", status: "Confirmed", planned: "4 × 5–6 @ 115 kg", planKg: 115, planReps: "5–6", planSets: 4, recorded: [[115, 6], [115, 6], [115, 6], [115, 5]], note: "Within planned 5–6 rep range." },
+            { itemId: "ul_rdl", name: "Leg Press", status: "Confirmed", planned: "3 × 10–12 @ 180 kg", planKg: 180, planReps: "10–12", planSets: 3, recorded: [[180, 12], [180, 11], [180, 11]], note: "Exact match." }
+          ]
+        },
+        {
+          id: "wk_911", date: "2026-12-11", time: "18:04", title: "Upper A — Horizontal Push",
+          duration: "56 min", matchBadge: "Ambiguous", setsDone: 10, setsPlan: 10, volKg: 5640,
+          exercises: [
+            { itemId: "ul_bp", name: "Barbell Bench Press", status: "Confirmed", planned: "4 × 6–8 @ 80 kg", planKg: 80, planReps: "6–8", planSets: 4, recorded: [[80, 8], [80, 8], [80, 8], [80, 8]], note: "Reached top of target range on all 4 sets." },
+            { itemId: "ul_inc", name: "Incline Machine Press (vs DB Plan)", status: "Ambiguous", planned: "3 × 8–10 @ 30 kg (DB)", planKg: 30, planReps: "8–10", planSets: 3, recorded: [[70, 10], [70, 10], [70, 9]], note: "Machine implement logged in DB slot; excluded from load trend." }
+          ]
+        },
+        {
+          id: "wk_910", date: "2026-12-08", time: "18:15", title: "Lower B — Hinge & Unilateral",
+          duration: "49 min", matchBadge: "Confirmed", setsDone: 9, setsPlan: 13, volKg: 6120,
+          exercises: [
+            { itemId: "ul_rdl", name: "Romanian Deadlift", status: "Confirmed", planned: "4 × 8–10 @ 100 kg", planKg: 100, planReps: "8–10", planSets: 4, recorded: [[100, 10], [100, 9], [100, 9]], note: "3 of 4 planned sets recorded." }
+          ]
+        },
+        {
+          id: "wk_909", date: "2026-12-05", time: "10:18", title: "Lower A — Squat Focus",
+          duration: "57 min", matchBadge: "Confirmed", setsDone: 10, setsPlan: 10, volKg: 7200,
+          exercises: [
+            { itemId: "ul_sq", name: "Back Squat", status: "Confirmed", planned: "4 × 5–6 @ 115 kg", planKg: 115, planReps: "5–6", planSets: 4, recorded: [[115, 6], [115, 6], [115, 5], [115, 5]], note: "4/4 sets matched." }
+          ]
+        }
+      ],
+      extraWorkoutDates: ["2026-11-20", "2026-11-21", "2026-11-23", "2026-11-24", "2026-11-27", "2026-11-28", "2026-11-30", "2026-12-01", "2026-12-04"]
+    },
+
+    fb_3d: {
+      id: "fb_3d",
+      name: "Full Body Minimalist (3-Day)",
+      cadence: "3 sessions / week · 12 planned in 28d",
+      revision: "rev_08",
+      plannedSessions28d: 12,
+      recordedSessions28d: 9,
+      recordedSessionsStale: 6,
+      comparableLoadPct: 1.8,
+      comparableSampleSets: 24,
+      progressNum: 0,
+      progressDen: 4,
+      progressEnough: false,
+      loadEnough: true,
+      totalVol28dKg: 41850,
+      totalSets28d: 68,
+      periods: {
+        "7d": { planned: 3, recorded: 2, stale: 0, loadEnough: false, loadPct: null, sampleSets: 6, progEnough: false, progNum: 0, progDen: 4 },
+        "28d": { planned: 12, recorded: 9, stale: 6, loadEnough: true, loadPct: 1.8, sampleSets: 24, progEnough: false, progNum: 0, progDen: 4 },
+        "90d": { planned: 38, recorded: 29, stale: 27, loadEnough: true, loadPct: 5.4, sampleSets: 81, progEnough: true, progNum: 3, progDen: 4 }
+      },
+      missedDates: ["2026-11-25", "2026-12-02", "2026-12-09"],
+      items: [
+        {
+          id: "fb_sq", name: "Safety Bar Squat", slot: "Day A · Slot 1", status: "Confirmed",
+          planSets: 3, planReps: "6–8", planKg: 102.5, actExposures: 3, actSetsDone: 9, actSetsPlan: 9,
+          actRepSummary: "8, 8, 8 reps", actKg: 102.5,
+          latestSetRows: [
+            { kg: 102.5, reps: "8", state: "done", label: "Completed" },
+            { kg: 102.5, reps: "8", state: "done", label: "Completed" },
+            { kg: 102.5, reps: "8", state: "done", label: "Completed" }
+          ],
+          rationale: "3 confirmed exposures matched directly via routine_item_id ri_fb_01.",
+          timestamps: ["2026-11-20T17:10Z", "2026-11-27T17:20Z", "2026-12-11T17:15Z"],
+          fields: { routine_item_id: "ri_fb_01", exercise_template_id: "ex_ssb_squat", matched_workouts: 3 },
+          holdReason: null
+        },
+        {
+          id: "fb_dip", name: "Weighted Parallel Dip", slot: "Day B · Slot 1", status: "Estimated",
+          planSets: 3, planReps: "8–10", planKg: 15, actExposures: 2, actSetsDone: 6, actSetsPlan: 9,
+          actRepSummary: "9, 8 reps (n=2)", actKg: 15,
+          latestSetRows: [
+            { kg: 15, reps: "9", state: "done", label: "Completed" },
+            { kg: 15, reps: "9", state: "done", label: "Completed" },
+            { kg: 15, reps: "8", state: "done", label: "Completed" }
+          ],
+          rationale: "2 sessions matched by external load field; below 3-exposure threshold for progress scoring.",
+          timestamps: ["2026-11-23T18:00Z", "2026-12-07T18:04Z"],
+          fields: { routine_item_id: null, inferred_from: "ex_weighted_dip", matched_workouts: 2 },
+          holdReason: "Only 2 comparable exposures recorded in the 28-day window (minimum threshold: 3). Not enough data to judge progression."
+        },
+        {
+          id: "fb_pull", name: "Chest-Supported Row", slot: "Day C · Slot 2", status: "Ambiguous",
+          planSets: 3, planReps: "10–12", planKg: 40, actExposures: 2, actSetsDone: 6, actSetsPlan: 9,
+          actRepSummary: "T-Bar vs DB Row", actKg: 40,
+          latestSetRows: [
+            { kg: 45, reps: "11", state: "split", label: "T-Bar" },
+            { kg: 45, reps: "10", state: "split", label: "T-Bar" },
+            { kg: 45, reps: "10", state: "split", label: "T-Bar" }
+          ],
+          rationale: "Alternated between T-Bar Machine and Incline Bench DB Row across weeks.",
+          timestamps: ["2026-11-29T11:10Z", "2026-12-13T11:22Z"],
+          fields: { candidate_a: "ex_tbar_row", candidate_b: "ex_db_cs_row", conflict: "dual_template" },
+          holdReason: "Two distinct row implements logged without consistent baseline; holding judgment until 3 single-implement exposures accumulate."
+        },
+        {
+          id: "fb_carry", name: "Trap Bar Carry", slot: "Day C · Slot 4", status: "Unmatched",
+          planSets: 3, planReps: "30m", planKg: 80, actExposures: 0, actSetsDone: 0, actSetsPlan: 9,
+          actRepSummary: "0 sets recorded", actKg: null,
+          latestSetRows: [
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" },
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" },
+            { kg: null, reps: "—", state: "missed", label: "Unlogged" }
+          ],
+          rationale: "Distance/timed carry omitted from all recorded Day C sessions.",
+          timestamps: ["2026-11-29", "2026-12-06", "2026-12-13"],
+          fields: { routine_item_id: "ri_fb_09", observed_exposures: 0 },
+          holdReason: "Zero recorded exposures in 28-day window; not enough data to judge."
+        }
+      ],
+      proposals: [
+        {
+          id: "prop_fb_sq", itemId: "fb_sq", name: "Safety Bar Squat", slot: "Day A · Confirmed (n=3)",
+          summaryTag: "Minimal Load +2.5 kg",
+          baseSets: 3, baseReps: "6–8", baseKg: 102.5,
+          nextSets: 3, nextReps: "6–8", nextKg: 105,
+          explain: "All 9 recorded work sets across 3 confirmed exposures hit 8 reps at 102.5 kg.",
+          decide: "Increment planned working load by +2.5 kg while keeping 3 × 6–8 fixed.",
+          verify: "Confirm >= 6 reps across all 3 sets on next Day A read-back."
+        }
+      ],
+      sessions: [
+        {
+          id: "wk_821", date: "2026-12-13", time: "11:22", title: "Full Body C — Hinge & Row",
+          duration: "46 min", matchBadge: "Ambiguous", setsDone: 6, setsPlan: 9, volKg: 4120,
+          exercises: [
+            { itemId: "fb_pull", name: "T-Bar Row (vs CS Row Plan)", status: "Ambiguous", planned: "3 × 10–12 @ 40 kg", planKg: 40, planReps: "10–12", planSets: 3, recorded: [[45, 11], [45, 10], [45, 10]], note: "Alternate machine logged without link." },
+            { itemId: "fb_carry", name: "Trap Bar Carry", status: "Unmatched", planned: "3 × 30m @ 80 kg", planKg: 80, planReps: "30m", planSets: 3, recorded: [], note: "0 sets recorded." }
+          ]
+        },
+        {
+          id: "wk_820", date: "2026-12-11", time: "17:15", title: "Full Body A — Squat & Press",
+          duration: "48 min", matchBadge: "Confirmed", setsDone: 6, setsPlan: 6, volKg: 5190,
+          exercises: [
+            { itemId: "fb_sq", name: "Safety Bar Squat", status: "Confirmed", planned: "3 × 6–8 @ 102.5 kg", planKg: 102.5, planReps: "6–8", planSets: 3, recorded: [[102.5, 8], [102.5, 8], [102.5, 8]], note: "3/3 sets matched at top of rep band." }
+          ]
+        }
+      ],
+      extraWorkoutDates: ["2026-11-20", "2026-11-23", "2026-11-27", "2026-11-29", "2026-12-04", "2026-12-06", "2026-12-07"]
+    },
+
+    pp_new: {
+      id: "pp_new",
+      name: "Push / Pull Starter (6 Days Logged)",
+      cadence: "4 sessions / week · Started Dec 11, 2026",
+      revision: "rev_01",
+      plannedSessions28d: 12,
+      recordedSessions28d: 2,
+      recordedSessionsStale: 0,
+      comparableLoadPct: null,
+      comparableSampleSets: 6,
+      progressNum: 0,
+      progressDen: 4,
+      progressEnough: false,
+      loadEnough: false,
+      totalVol28dKg: 5270,
+      totalSets28d: 12,
+      periods: {
+        "7d": { planned: 4, recorded: 2, stale: 0, loadEnough: false, loadPct: null, sampleSets: 6, progEnough: false, progNum: 0, progDen: 4 },
+        "28d": { planned: 12, recorded: 2, stale: 0, loadEnough: false, loadPct: null, sampleSets: 6, progEnough: false, progNum: 0, progDen: 4 },
+        "90d": { planned: 12, recorded: 2, stale: 0, loadEnough: false, loadPct: null, sampleSets: 6, progEnough: false, progNum: 0, progDen: 4 }
+      },
+      missedDates: [],
+      items: [
+        {
+          id: "pp_bp", name: "Dumbbell Bench Press", slot: "Push 1 · Slot 1", status: "Confirmed",
+          planSets: 3, planReps: "8–10", planKg: 28, actExposures: 1, actSetsDone: 3, actSetsPlan: 3,
+          actRepSummary: "10, 9, 9 (n=1)", actKg: 28,
+          latestSetRows: [
+            { kg: 28, reps: "10", state: "done", label: "Completed" },
+            { kg: 28, reps: "9", state: "done", label: "Completed" },
+            { kg: 28, reps: "9", state: "done", label: "Completed" }
+          ],
+          rationale: "Single confirmed exposure on Dec 12, 2026.",
+          timestamps: ["2026-12-12T16:10Z"],
+          fields: { routine_item_id: "ri_pp_01", matched_workouts: 1 },
+          holdReason: "Only 1 exposure recorded in the 28-day window (minimum threshold: 3). Not enough data to judge trend."
+        },
+        {
+          id: "pp_pd", name: "Lat Pulldown", slot: "Pull 1 · Slot 1", status: "Confirmed",
+          planSets: 3, planReps: "10–12", planKg: 55, actExposures: 1, actSetsDone: 3, actSetsPlan: 3,
+          actRepSummary: "11, 11, 10 (n=1)", actKg: 55,
+          latestSetRows: [
+            { kg: 55, reps: "11", state: "done", label: "Completed" },
+            { kg: 55, reps: "11", state: "done", label: "Completed" },
+            { kg: 55, reps: "10", state: "done", label: "Completed" }
+          ],
+          rationale: "Single confirmed exposure on Dec 14, 2026.",
+          timestamps: ["2026-12-14T16:40Z"],
+          fields: { routine_item_id: "ri_pp_04", matched_workouts: 1 },
+          holdReason: "Only 1 exposure recorded in the 28-day window (minimum threshold: 3). Withholding progression judgment."
+        }
+      ],
+      proposals: [
+        {
+          id: "prop_pp_bp", itemId: "pp_bp", name: "Dumbbell Bench Press", slot: "Push 1 · Confirmed (n=1)",
+          summaryTag: "Hold Baseline (Locked)",
+          baseSets: 3, baseReps: "8–10", baseKg: 28,
+          nextSets: 3, nextReps: "8–10", nextKg: 30,
+          explain: "Only 1 recorded exposure observed (Dec 12); minimum 3 comparable exposures required.",
+          decide: "Proposal locked by Data-Sufficiency Gate until 2 additional Push 1 sessions are recorded.",
+          verify: "Accumulate 3 comparable exposures in window before evaluating."
+        }
+      ],
+      sessions: [
+        {
+          id: "wk_702", date: "2026-12-14", time: "16:40", title: "Pull 1 — Vertical & Rear Delt",
+          duration: "41 min", matchBadge: "Confirmed", setsDone: 6, setsPlan: 6, volKg: 2850,
+          exercises: [
+            { itemId: "pp_pd", name: "Lat Pulldown", status: "Confirmed", planned: "3 × 10–12 @ 55 kg", planKg: 55, planReps: "10–12", planSets: 3, recorded: [[55, 11], [55, 11], [55, 10]], note: "Initial baseline session recorded." }
+          ]
+        },
+        {
+          id: "wk_701", date: "2026-12-12", time: "16:10", title: "Push 1 — Press & Fly",
+          duration: "43 min", matchBadge: "Confirmed", setsDone: 6, setsPlan: 6, volKg: 2420,
+          exercises: [
+            { itemId: "pp_bp", name: "Dumbbell Bench Press", status: "Confirmed", planned: "3 × 8–10 @ 28 kg", planKg: 28, planReps: "8–10", planSets: 3, recorded: [[28, 10], [28, 9], [28, 9]], note: "Initial baseline session recorded." }
+          ]
+        }
+      ],
+      extraWorkoutDates: []
+    }
+  };
+
+  const DIAL_META = {
+    coverage: {
+      title: "Execution coverage",
+      definition: "Recorded workouts matched to a planned routine template divided by total scheduled sessions inside the selected observation window.",
+      limitations: "Counts session-level template completion only; does not weight early session termination or unlinked ad-hoc workouts."
+    },
+    load: {
+      title: "Comparable load trend",
+      definition: "Percentage change in average working set load (at overlapping rep bands) across confirmed and high-confidence estimated sets vs the first half of the selected window.",
+      limitations: "Excludes Ambiguous and Unmatched exercises, bodyweight movements without external load fields, and items with fewer than 3 comparable exposures."
+    },
+    progress: {
+      title: "Recorded progress",
+      definition: "Share of tracked routine items with >= 3 comparable exposures that recorded either higher load at target reps or +1 or more reps across work sets.",
+      limitations: "Descriptive observation of recorded logs only. Does not infer physiological adaptation, readiness, or coaching diagnosis."
+    }
+  };
+
+  const prefersReduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function createDefaultState() {
+    return {
+      tab: "overview",
+      period: "28d", // 7d | 28d | 90d
+      accountStatus: "loading", // loading | connected | demo | reconnect | failed
+      syncLoading: false,
+      syncAttempts: 1,
+      lastSyncNote: "Dec 16, 2026 · 11:58 UTC (synthetic snapshot)",
+      routineId: "ul_4d",
+      expandedMetrics: { coverage: true, load: false, progress: false },
+      reviewState: "normal", // normal | empty | noroutine | short | error
+      reviewLoading: false,
+      reviewErrCount: 1,
+      matchFilter: "all",
+      expandedRows: { ul_inc: true },
+      forceInsufficientGate: false,
+      writeBackUnavailable: false,
+      decisions: { prop_bp: "accepted", prop_rdl: "pending", prop_row: "pending", prop_ohp: "pending", prop_fb_sq: "pending", prop_pp_bp: "pending" },
+      writeFlow: "idle", // idle | approving | writing | verifying | verified | reverting | reverted
+      showCopyBox: false,
+      copiedText: "",
+      aboutOpen: { edv: true, bounds: false, local: false },
+      settings: {
+        theme: "dark", // system | dark | light (default dark)
+        units: "kg",
+        weekStart: "mon",
+        evidenceLevel: "standard",
+        reduceMotion: prefersReduced
+      }
+    };
+  }
+
+  let state = createDefaultState();
+  let activeTimers = [];
+  let toastTimer = null;
+  let currentUndo = null;
+  let modalSessionId = null;
+  let lastTriggerEl = null;
+
+  function clearTimers() {
+    activeTimers.forEach(function(id) { clearTimeout(id); });
+    activeTimers = [];
+  }
+
+  function schedule(fn, ms) {
+    const delay = state.settings.reduceMotion ? Math.min(ms, 240) : ms;
+    const id = setTimeout(fn, delay);
+    activeTimers.push(id);
+    return id;
+  }
+
+  function esc(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function convertKg(kg) {
+    if (kg == null) return null;
+    if (state.settings.units === "lb") {
+      return Math.round(kg * 2.20462 * 2) / 2;
+    }
+    return kg;
+  }
+
+  function fmtNum(n) {
+    if (n == null) return "—";
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  function fmtWeight(kg) {
+    if (kg == null) return "—";
+    const val = convertKg(kg);
+    return fmtNum(val) + " " + state.settings.units;
+  }
+
+  function fmtWeightBare(kg) {
+    if (kg == null) return "—";
+    return fmtNum(convertKg(kg));
+  }
+
+  function fmtDelta(deltaKg) {
+    if (deltaKg === 0) return "0 " + state.settings.units;
+    const val = convertKg(Math.abs(deltaKg));
+    return (deltaKg > 0 ? "+" : "−") + fmtNum(val) + " " + state.settings.units;
+  }
+
+  function fmtVolume(volKg) {
+    const val = state.settings.units === "lb" ? Math.round(volKg * 2.20462) : Math.round(volKg);
+    return val.toLocaleString("en-US") + " " + state.settings.units;
+  }
+
+  function resolveThemeName(pref) {
+    if (pref === "light") return "light";
+    if (pref === "dark") return "dark";
+    const sysLight = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+    return sysLight ? "light" : "dark";
+  }
+
+  function applyThemeAndMotion() {
+    const pref = state.settings.theme || "dark";
+    const resolved = resolveThemeName(pref);
+    document.documentElement.setAttribute("data-theme", pref);
+    document.documentElement.setAttribute("data-resolved-theme", resolved);
+    document.documentElement.classList.toggle("reduce-motion", !!state.settings.reduceMotion);
+  }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", function() {
+        if (state.settings.theme === "system") {
+          applyThemeAndMotion();
+        }
+      });
+    }
+  }
+
+  /* Status Badge Builder: Always Icon + Text Label */
+  function statusBadge(kind, customLabel) {
+    const svgCheck = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.2 8.2l1.9 1.9 3.7-3.9"/></svg>';
+    const svgGold = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l6.2 11.1H1.8L8 2.2z"/><path d="M8 6.4v3.1M8 11.5h.01"/></svg>';
+    const svgStar = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l1.8 3.7 4.1.6-3 2.9.7 4.1L8 11.6l-3.6 1.9.7-4.1-3-2.9 4.1-.6L8 2.2z"/></svg>';
+    const svgErr = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6"/></svg>';
+    const svgInfo = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.5 8h5M8 5.5v5"/></svg>';
+    const svgNeutral = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M5.3 8h5.4"/></svg>';
+
+    let tone = "tone-neutral";
+    let icon = svgNeutral;
+    const text = customLabel || kind;
+
+    if (kind === "Confirmed" || kind === "Observed" || kind === "Accepted" || kind === "Sufficient") {
+      tone = "tone-green";
+      icon = svgCheck;
+    } else if (kind === "PR" || kind === "TopBand") {
+      tone = "tone-gold";
+      icon = svgStar;
+    } else if (kind === "Ambiguous" || kind === "Warning" || kind === "Insufficient") {
+      tone = "tone-gold";
+      icon = svgGold;
+    } else if (kind === "Error" || kind === "Failed") {
+      tone = "tone-error";
+      icon = svgErr;
+    } else if (kind === "Estimated" || kind === "Demo" || kind === "Simulated") {
+      tone = "tone-info";
+      icon = svgInfo;
+    }
+
+    return '<span class="status-badge ' + tone + '">' + icon + '<span>' + esc(text) + '</span></span>';
+  }
+
+  function renderFooterNote() {
+    return (
+      '<footer class="app-footer-note">' +
+        'Independent third-party companion tool — workout &amp; routine data comes via the Hevy API (simulated locally with Synthetic demo data in this prototype). Not an official Hevy product; not affiliated with or endorsed by Hevy.' +
+      '</footer>'
+    );
+  }
+
+  function showToast(msg, undoFn) {
+    if (toastTimer) clearTimeout(toastTimer);
+    currentUndo = typeof undoFn === "function" ? undoFn : null;
+    const root = document.getElementById("toast-root");
+    root.innerHTML =
+      '<div class="toast">' +
+        '<span>' + esc(msg) + '</span>' +
+        '<div class="toast-actions">' +
+          (currentUndo ? '<button type="button" class="toast-btn toast-btn-undo" data-action="toast-undo">Undo</button>' : '') +
+          '<button type="button" class="toast-btn toast-btn-close" data-action="toast-dismiss" aria-label="Dismiss notification">✕</button>' +
+        '</div>' +
+      '</div>';
+    toastTimer = setTimeout(function() {
+      root.innerHTML = "";
+      currentUndo = null;
+    }, 5500);
+  }
+
+  function getRoutine() {
+    return ROUTINES[state.routineId] || ROUTINES.ul_4d;
+  }
+
+  function evaluateGate() {
+    const r = getRoutine();
+    const reasons = [];
+    const checks = [];
+
+    const acctOk = state.accountStatus === "connected" || state.accountStatus === "demo";
+    checks.push({
+      ok: acctOk,
+      text: acctOk
+        ? "Hevy API read state active (" + (state.accountStatus === "demo" ? "Demo sandbox" : "Connected sim") + ")."
+        : "Account status is '" + (state.accountStatus === "reconnect" ? "Reconnect needed" : "Read failed") + "' — complete 28-day log verification unavailable."
+    });
+    if (!acctOk) reasons.push("Account read status cannot verify the full 28-day window.");
+
+    const covRatio = r.recordedSessions28d / r.plannedSessions28d;
+    const covOk = acctOk && covRatio >= 0.5 && r.recordedSessions28d >= 6 && !state.forceInsufficientGate;
+    checks.push({
+      ok: covOk,
+      text: state.forceInsufficientGate
+        ? "Forced insufficient preview active: simulating < 6 recorded sessions in 28d window."
+        : "28-day session sample: " + (acctOk ? r.recordedSessions28d : (state.accountStatus === "reconnect" ? r.recordedSessionsStale : 0)) + " / " + r.plannedSessions28d + " planned sessions observed (minimum: 6)."
+    });
+    if (!covOk) reasons.push("Fewer than 6 verified sessions observed in the 28-day window.");
+
+    const eligibleItems = r.items.filter(function(it) {
+      return (it.status === "Confirmed" || it.status === "Estimated") && it.actExposures >= 3;
+    });
+    const itemOk = acctOk && eligibleItems.length >= 1 && !state.forceInsufficientGate;
+    checks.push({
+      ok: itemOk,
+      text: itemOk
+        ? eligibleItems.length + " routine item(s) meet the >= 3 comparable-exposure threshold."
+        : "0 routine items currently have >= 3 verified comparable exposures."
+    });
+    if (!itemOk) reasons.push("At least 1 exercise requires >= 3 comparable exposures before proposing adjustments.");
+
+    return {
+      sufficient: acctOk && covOk && itemOk,
+      checks: checks,
+      reasons: reasons
+    };
+  }
+
+  function getAcceptedProposals() {
+    const r = getRoutine();
+    return r.proposals.filter(function(p) { return state.decisions[p.id] === "accepted"; });
+  }
+
+  function buildSummaryText() {
+    const r = getRoutine();
+    const accepted = getAcceptedProposals();
+    const lines = [
+      "DEMO — SIMULATED SUMMARY (nothing is written to any real account)",
+      "Tool: Training Execution Intelligence (Independent third-party companion · Synthetic demo data)",
+      "Data Source Architecture: Hevy API (not affiliated with or endorsed by Hevy)",
+      "Routine: " + r.name + " [Baseline " + r.revision + "]",
+      "Window: " + WINDOW_LABEL + " (28 days) | Units: " + state.settings.units,
+      "Mode: " + (state.writeBackUnavailable ? "Read-only fallback (write-back unavailable)" : "Simulated sandbox diff"),
+      "------------------------------------------------------------"
+    ];
+    if (accepted.length === 0) {
+      lines.push("Accepted adjustments: 0 items (all baseline targets held constant).");
+    } else {
+      lines.push("Accepted minimal adjustments (" + accepted.length + "):");
+      accepted.forEach(function(p) {
+        lines.push(
+          "- " + p.name + ": " +
+          p.baseSets + "x" + p.baseReps + " @ " + fmtWeight(p.baseKg) +
+          " -> " +
+          p.nextSets + "x" + p.nextReps + " @ " + fmtWeight(p.nextKg)
+        );
+      });
+    }
+    const held = r.proposals.filter(function(p) { return state.decisions[p.id] !== "accepted"; });
+    if (held.length > 0) {
+      lines.push("Unchanged / Rejected proposals (" + held.length + "): " + held.map(function(p) {
+        return p.name + " [" + (state.decisions[p.id] || "pending") + "]";
+      }).join(", "));
+    }
+    return lines.join("\n");
+  }
+
+  function computeMetricsData() {
+    const r = getRoutine();
+    const st = state.accountStatus;
+    const pk = state.period;
+    const pm = PERIOD_META[pk] || PERIOD_META["28d"];
+    const pData = (r.periods && r.periods[pk]) ? r.periods[pk] : r.periods["28d"];
+
+    if (st === "failed") {
+      return {
+        windowText: pm.rangeLabel + " (" + pm.shortLabel + ")",
+        workoutsText: "—",
+        setsText: "—",
+        volText: "—",
+        coverage: { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Error", badgeText: "Read failed", sample: "0 readable logs in " + pm.shortLabel + " (read failed)" },
+        load: { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Error", badgeText: "Read failed", sample: "0 readable sets in " + pm.shortLabel + " (read failed)" },
+        progress: { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Error", badgeText: "Read failed", sample: "0 verified items in " + pm.shortLabel + " (read failed)" }
+      };
+    }
+
+    if (st === "reconnect") {
+      const staleCov = pData.planned > 0 ? pData.stale / pData.planned : 0;
+      const covEnough = pData.stale > 0;
+      return {
+        windowText: pm.rangeLabel + " (" + pm.shortLabel + ")",
+        workoutsText: pData.stale + "/" + pData.planned,
+        setsText: covEnough ? String(Math.round(r.totalSets28d * pm.totalSetsFactor * 0.7)) : "0",
+        volText: covEnough ? fmtVolume(r.totalVol28dKg * pm.totalSetsFactor * 0.7) : "—",
+        coverage: covEnough
+          ? { enough: true, pct: staleCov, val: Math.round(staleCov * 100) + "%", sub: pData.stale + "/" + pData.planned + " cached (" + pm.shortLabel + ")", badgeKind: "Warning", badgeText: "Stale cache", sample: "n = " + pData.stale + " cached sessions in " + pm.shortLabel + " (last 6d missing)" }
+          : { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Warning", badgeText: "Not enough data", sample: "n = 0 cached sessions in " + pm.shortLabel + " (token expired Dec 10)" },
+        load: { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Warning", badgeText: "Not enough data", sample: "Incomplete " + pm.shortLabel + " window (token expired 6d ago)" },
+        progress: { enough: false, pct: null, val: "—", sub: "Not enough data", badgeKind: "Warning", badgeText: "Not enough data", sample: "Recent 6 days unverified in " + pm.shortLabel }
+      };
+    }
+
+    const covRatio = pData.recorded / pData.planned;
+    const covObj = {
+      enough: true,
+      pct: covRatio,
+      val: Math.round(covRatio * 100) + "%",
+      sub: pData.recorded + " of " + pData.planned + " planned workouts recorded (" + pm.shortLabel + ")",
+      badgeKind: "Observed",
+      badgeText: "Observed",
+      sample: "n = " + pData.recorded + " recorded of " + pData.planned + " planned sessions in " + pm.shortLabel
+    };
+
+    const loadObj = pData.loadEnough && pData.loadPct != null
+      ? {
+          enough: true,
+          pct: Math.max(0.12, Math.min(0.96, 0.5 + pData.loadPct / 16)),
+          val: (pData.loadPct >= 0 ? "+" : "") + pData.loadPct.toFixed(1) + "%",
+          sub: pData.sampleSets + " comparable sets in " + pm.shortLabel,
+          badgeKind: "Observed",
+          badgeText: "Observed",
+          sample: "n = " + pData.sampleSets + " comparable work sets across " + pm.shortLabel
+        }
+      : {
+          enough: false,
+          pct: null,
+          val: "—",
+          sub: "Not enough data",
+          badgeKind: "Warning",
+          badgeText: "Not enough data",
+          sample: "n = " + pData.sampleSets + " sets in " + pm.shortLabel + " (< 3 repeat exposures per slot)"
+        };
+
+    const progRatio = pData.progDen > 0 ? pData.progNum / pData.progDen : 0;
+    const progObj = pData.progEnough
+      ? {
+          enough: true,
+          pct: progRatio,
+          val: Math.round(progRatio * 100) + "%",
+          sub: pData.progNum + " of " + pData.progDen + " eligible items progressed (" + pm.shortLabel + ")",
+          badgeKind: "PR",
+          badgeText: "Top-band sets",
+          sample: "n = " + pData.progNum + " of " + pData.progDen + " eligible items progressed in " + pm.shortLabel
+        }
+      : {
+          enough: false,
+          pct: null,
+          val: "—",
+          sub: "Not enough data",
+          badgeKind: "Warning",
+          badgeText: "Not enough data",
+          sample: "Fewer than 2 routine items have >= 3 comparable exposures in " + pm.shortLabel
+        };
+
+    return {
+      windowText: pm.rangeLabel + " (" + pm.shortLabel + ")",
+      workoutsText: pData.recorded + "/" + pData.planned,
+      setsText: String(Math.max(pData.sampleSets, Math.round(r.totalSets28d * pm.totalSetsFactor))),
+      volText: fmtVolume(r.totalVol28dKg * pm.totalSetsFactor),
+      coverage: covObj,
+      load: loadObj,
+      progress: progObj
+    };
+  }
+
+  function renderMetricDrawer(key, metricObj, windowText, revision) {
+    const dm = DIAL_META[key];
+    return (
+      '<div class="metric-drawer" id="drawer-' + esc(key) + '" role="region" aria-label="' + esc(dm.title) + ' details">' +
+        '<div class="kv-grid">' +
+          '<div class="kv-box"><div class="kv-key">Window</div><div class="kv-val">' + esc(windowText) + '</div></div>' +
+          '<div class="kv-box"><div class="kv-key">Sample Size</div><div class="kv-val">' + esc(metricObj.sample) + '</div></div>' +
+        '</div>' +
+        '<p class="detail-text"><strong>Definition:</strong> ' + esc(dm.definition) + '</p>' +
+        (state.settings.evidenceLevel !== "compact"
+          ? '<p class="detail-text"><strong>Limitations:</strong> ' + esc(dm.limitations) + '</p>'
+          : '') +
+        (state.settings.evidenceLevel === "verbose"
+          ? '<div class="mono-block">metric_id: "tei_' + esc(key) + '_' + esc(state.period) + '" | routine_rev: "' + esc(revision) + '" | sufficient: ' + String(metricObj.enough) + '</div>'
+          : '') +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn-secondary" data-action="nav-tab" data-tab="review">Inspect Exercise Set Tables →</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderCalendarMatrix(r) {
+    const recSet = {};
+    r.sessions.forEach(function(s) { recSet[s.date] = s.id; });
+    r.extraWorkoutDates.forEach(function(d) { if (!recSet[d]) recSet[d] = "summary_only"; });
+    const missedSet = {};
+    r.missedDates.forEach(function(d) { missedSet[d] = true; });
+
+    const startMon = state.settings.weekStart === "mon";
+    const headers = startMon ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const firstDow = 4;
+    const leadPad = startMon ? (firstDow + 6) % 7 : firstDow;
+
+    let cellsHtml = "";
+    for (let p = 0; p < leadPad; p++) {
+      const dNum = 19 - (leadPad - p);
+      cellsHtml += '<div class="cal-cell out-window" aria-hidden="true"><span>' + dNum + '</span></div>';
+    }
+
+    for (let i = 0; i < WINDOW_DAYS; i++) {
+      const dt = new Date(Date.UTC(2026, 10, 19 + i));
+      const yyyy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      const iso = yyyy + "-" + mm + "-" + dd;
+      const dayLabel = dt.getUTCDate();
+      const staleCutoff = state.accountStatus === "reconnect" && iso >= "2026-12-11";
+      const isFailed = state.accountStatus === "failed";
+
+      let cls = "cal-cell";
+      let statusLabel = "No planned session recorded";
+      if (!isFailed && !staleCutoff && recSet[iso]) {
+        cls += " has-rec";
+        statusLabel = "Recorded workout on " + iso;
+      } else if (!isFailed && !staleCutoff && missedSet[iso]) {
+        cls += " has-missed";
+        statusLabel = "Planned session missed on " + iso;
+      } else if (staleCutoff) {
+        statusLabel = "Unverified date (reconnect needed)";
+      }
+
+      cellsHtml +=
+        '<button type="button" class="' + cls + '" data-action="calendar-day" data-date="' + iso + '" data-focus-key="cal-' + iso + '" aria-label="' + esc(iso + ': ' + statusLabel) + '">' +
+          '<span>' + dayLabel + '</span>' +
+          ((!isFailed && !staleCutoff && (recSet[iso] || missedSet[iso])) ? '<span class="cal-dot" aria-hidden="true"></span>' : '') +
+        '</button>';
+    }
+
+    return (
+      '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-divider)">' +
+        '<div class="section-head" style="margin-bottom:8px">' +
+          '<span class="section-title">28-Day Execution Calendar</span>' +
+          '<span class="section-sub">' + esc(WINDOW_LABEL) + ' · ' + (startMon ? 'Mon' : 'Sun') + ' start</span>' +
+        '</div>' +
+        '<div class="cal-weekdays" aria-hidden="true">' +
+          headers.map(function(h) { return '<div class="cal-wd">' + h + '</div>'; }).join("") +
+        '</div>' +
+        '<div class="cal-grid">' + cellsHtml + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderOverview() {
+    const r = getRoutine();
+    const metrics = computeMetricsData();
+    const st = state.accountStatus;
+    if (st === "loading") {
+      return (
+        '<div class="screen-header">' +
+          '<h1 class="screen-title">Checking connection</h1>' +
+          '<p class="screen-subtitle">Loading your Hevy connection status</p>' +
+        '</div>' +
+        '<section class="card"><h2 class="section-title">Checking connection</h2><p class="detail-text">Workout metrics will appear after the connection check completes.</p></section>' +
+        renderFooterNote()
+      );
+    }
+    const pm = PERIOD_META[state.period] || PERIOD_META["28d"];
+    const gate = evaluateGate();
+    const accepted = getAcceptedProposals();
+    const simRevActive = state.writeFlow === "verified";
+
+    const statusOptions = [
+      { id: "connected", label: "Connected (Simulated)" },
+      { id: "demo", label: "Demo" },
+      { id: "reconnect", label: "Reconnect needed" },
+      { id: "failed", label: "Read failed" }
+    ];
+
+    let calloutCls = "callout-green";
+    let banBadge = statusBadge("Simulated", "Connected (Simulated)");
+    let bannerTitle = "Connected Account (Simulated)";
+    let bannerDesc = "Simulated read-only workout & routine sync. Synthetic snapshot: " + state.lastSyncNote + ".";
+    let bannerBtns =
+      '<button type="button" class="btn-secondary" data-action="sim-sync" data-outcome="success" data-focus-key="sync-btn"' + (state.syncLoading ? ' disabled' : '') + '>' +
+        (state.syncLoading ? '<span class="spinner" aria-hidden="true"></span>Refreshing…' : 'Refresh Snapshot') +
+      '</button>';
+
+    if (st === "demo") {
+      calloutCls = "callout-info";
+      banBadge = statusBadge("Demo", "Demo Sandbox");
+      bannerTitle = "Demo mode — not connected";
+      bannerDesc = "Synthetic demo data is running locally. No Hevy account is connected and no API token is required.";
+      bannerBtns =
+        '<button type="button" class="btn-secondary" data-action="sim-sync" data-outcome="success" data-focus-key="sync-btn"' + (state.syncLoading ? ' disabled' : '') + '>' +
+          (state.syncLoading ? '<span class="spinner" aria-hidden="true"></span>Reloading…' : 'Reload Demo Preset') +
+        '</button>';
+    } else if (st === "reconnect") {
+      calloutCls = "callout-gold";
+      banBadge = statusBadge("Warning", "Reconnect needed");
+      bannerTitle = "API Token Expired · Stale Window";
+      bannerDesc = "Simulated Hevy API read token expired 6 days ago (Dec 10). Recent workouts cannot be verified; trend & progress cards withhold judgment.";
+      bannerBtns =
+        '<button type="button" class="btn-primary" data-action="sim-sync" data-outcome="success" data-focus-key="reconn-ok"' + (state.syncLoading ? ' disabled' : '') + '>' +
+          (state.syncLoading ? '<span class="spinner" aria-hidden="true"></span>Reconnecting…' : 'Reconnect (Sim Success)') +
+        '</button>' +
+        '<button type="button" class="btn-secondary" data-action="sim-sync" data-outcome="fail" data-focus-key="reconn-fail"' + (state.syncLoading ? ' disabled' : '') + '>' +
+          'Reconnect (Sim Fail)' +
+        '</button>';
+    } else if (st === "failed") {
+      calloutCls = "callout-error";
+      banBadge = statusBadge("Error", "Read failed");
+      bannerTitle = "Upstream 503 (Simulated Read Error)";
+      bannerDesc = "Simulated read request failed (attempt #" + state.syncAttempts + "). All metric cards display insufficient data rather than guessing.";
+      bannerBtns =
+        '<button type="button" class="btn-primary" data-action="sim-sync" data-outcome="success" data-focus-key="retry-ok"' + (state.syncLoading ? ' disabled' : '') + '>' +
+          (state.syncLoading ? '<span class="spinner" aria-hidden="true"></span>Retrying…' : 'Retry Read (Sim Success)') +
+        '</button>' +
+        '<button type="button" class="btn-secondary" data-action="sim-sync" data-outcome="fail" data-focus-key="retry-fail"' + (state.syncLoading ? ' disabled' : '') + '>' +
+          'Retry (Sim Fail)' +
+        '</button>' +
+        '<button type="button" class="btn-secondary" data-action="set-account-status" data-status="demo">Use Demo Fallback</button>';
+    }
+
+    const metricCardsHtml = ["coverage", "load", "progress"].map(function(key) {
+      const m = DIAL_META[key];
+      const d = metrics[key];
+      const exp = !!state.expandedMetrics[key];
+      const barPct = d.enough && d.pct != null ? Math.round(Math.max(4, Math.min(100, d.pct * 100))) : 0;
+
+      return (
+        '<div class="card metric-card">' +
+          '<button type="button" class="metric-trigger" data-action="toggle-metric" data-metric="' + key + '" data-focus-key="metric-' + key + '" aria-expanded="' + exp + '" aria-controls="drawer-' + key + '">' +
+            '<div class="metric-info">' +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+                '<span class="metric-name">' + esc(m.title) + '</span>' +
+                statusBadge(d.badgeKind, d.badgeText) +
+              '</div>' +
+              '<span class="metric-sub">' + esc(d.sub) + '</span>' +
+            '</div>' +
+            '<div class="metric-right">' +
+              '<span class="metric-value' + (!d.enough ? ' insufficient' : '') + '">' + esc(d.val) + '</span>' +
+              '<span class="chevron-glyph' + (exp ? ' open' : '') + '" aria-hidden="true">›</span>' +
+            '</div>' +
+          '</button>' +
+          '<div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:' + barPct + '%"></div></div>' +
+          (exp ? renderMetricDrawer(key, d, metrics.windowText, r.revision) : '') +
+        '</div>'
+      );
+    }).join("");
+
+    let sessionsHtml = "";
+    if (state.syncLoading) {
+      sessionsHtml = '<div class="card" style="display:flex;flex-direction:column;gap:10px"><div class="skeleton"></div><div class="skeleton"></div></div>';
+    } else if (st === "failed") {
+      sessionsHtml =
+        '<div class="state-box">' +
+          statusBadge("Error", "ERR_SYNC_503") +
+          '<h3 class="state-title">Recorded Workouts Unavailable</h3>' +
+          '<p class="state-desc">Simulated workout log endpoint returned ERR_SYNC_503. Retry read above or switch to Demo mode.</p>' +
+        '</div>';
+    } else {
+      const visibleSessions = st === "reconnect"
+        ? r.sessions.filter(function(s) { return s.date <= "2026-12-10"; })
+        : r.sessions;
+
+      if (visibleSessions.length === 0) {
+        sessionsHtml =
+          '<div class="state-box">' +
+            statusBadge("Warning", "0 Cached Workouts") +
+            '<h3 class="state-title">No Cached Workouts Prior to Dec 10</h3>' +
+            '<p class="state-desc">This routine started after the simulated token expiration date. Reconnect above to load recent logs.</p>' +
+          '</div>';
+      } else {
+        sessionsHtml = '<div class="card-grouped">' + visibleSessions.map(function(s) {
+          return (
+            '<button type="button" class="grouped-row" data-action="open-session" data-session-id="' + esc(s.id) + '" data-focus-key="sess-' + esc(s.id) + '">' +
+              '<div class="row-main">' +
+                '<span class="row-title">' + esc(s.title) + '</span>' +
+                '<span class="row-sub">' + esc(s.date) + ' · ' + esc(s.duration) + ' · ' + s.setsDone + '/' + s.setsPlan + ' sets · Vol ' + esc(fmtVolume(s.volKg)) + '</span>' +
+              '</div>' +
+              '<div class="row-right">' +
+                statusBadge(s.matchBadge, s.matchBadge) +
+                '<span class="chevron-glyph" aria-hidden="true">›</span>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join("") + '</div>';
+      }
+    }
+
+    return (
+      '<div class="screen-header">' +
+        '<h1 class="screen-title">Overview</h1>' +
+        '<p class="screen-subtitle">Plan-execution review · ' + esc(pm.rangeLabel) + '</p>' +
+      '</div>' +
+
+      /* 1. Account Status Switcher Card */
+      '<section class="section-block" aria-label="Account status switcher">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Account Connection (DEMO Switcher)</h2>' +
+          '<span class="section-sub">Hevy API simulation</span>' +
+        '</div>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="chip-row" role="group" aria-label="Simulate account status">' +
+            statusOptions.map(function(opt) {
+              const active = st === opt.id;
+              return '<button type="button" class="chip" aria-pressed="' + active + '" data-action="set-account-status" data-status="' + opt.id + '" data-focus-key="acct-' + opt.id + '">' + esc(opt.label) + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div class="callout-box ' + calloutCls + '">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+              '<strong style="font-size:14px;color:var(--text-primary);text-transform:none;letter-spacing:0">' + esc(bannerTitle) + '</strong>' +
+              banBadge +
+            '</div>' +
+            '<p class="detail-text">' + esc(bannerDesc) + '</p>' +
+            '<div class="btn-row" style="margin-top:4px">' + bannerBtns + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
+      /* 2. Workout Summary Card */
+      '<section class="section-block" aria-label="Workout summary">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Workout Summary</h2>' +
+          (simRevActive
+            ? statusBadge("Simulated", "Simulated rev_next (DEMO)")
+            : statusBadge("Neutral", "Baseline " + r.revision)) +
+        '</div>' +
+        '<div class="card">' +
+          '<div style="display:flex;flex-direction:column;gap:10px">' +
+            '<label for="ov-routine-select" class="sr-only">Active Routine</label>' +
+            '<div class="select-wrap">' +
+              '<select id="ov-routine-select" class="native-select" data-action="select-routine" data-focus-key="ov-routine">' +
+                Object.keys(ROUTINES).map(function(k) {
+                  const rt = ROUTINES[k];
+                  return '<option value="' + esc(rt.id) + '"' + (rt.id === r.id ? ' selected' : '') + '>' + esc(rt.name) + '</option>';
+                }).join("") +
+              '</select>' +
+              '<span class="select-chevron" aria-hidden="true">▾</span>' +
+            '</div>' +
+            '<div class="segmented" role="group" aria-label="Observation period">' +
+              ["7d", "28d", "90d"].map(function(pid) {
+                const pItem = PERIOD_META[pid];
+                const active = state.period === pid;
+                return (
+                  '<button type="button" class="seg-btn" aria-pressed="' + active + '" data-action="set-period" data-period="' + pid + '" data-focus-key="per-' + pid + '">' +
+                    esc(pItem.shortLabel) +
+                  '</button>'
+                );
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          '<div class="summary-stats-grid">' +
+            '<div class="stat-cell"><span class="stat-label">Workouts</span><span class="stat-val">' + esc(metrics.workoutsText) + '</span></div>' +
+            '<div class="stat-cell"><span class="stat-label">Logged Sets</span><span class="stat-val">' + esc(metrics.setsText) + '</span></div>' +
+            '<div class="stat-cell"><span class="stat-label">Volume</span><span class="stat-val">' + esc(metrics.volText) + '</span></div>' +
+          '</div>' +
+          renderCalendarMatrix(r) +
+        '</div>' +
+      '</section>' +
+
+      /* 3. Three Metric Cards */
+      '<section class="section-block" aria-label="Execution metrics">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">01 · Explain — Execution Metrics (' + esc(pm.shortLabel) + ')</h2>' +
+          '<span class="section-sub">Tap card to expand</span>' +
+        '</div>' +
+        metricCardsHtml +
+      '</section>' +
+
+      /* 4. Recent Training Card */
+      '<section class="section-block" aria-label="Recent recorded training">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Recent Training</h2>' +
+          '<span class="section-sub">Tap workout for set table</span>' +
+        '</div>' +
+        sessionsHtml +
+      '</section>' +
+
+      /* 5. Next Block Prompt Card */
+      '<section class="section-block" aria-label="Next block prompt">' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="exercise-top">' +
+            '<div>' +
+              '<h2 style="font-size:16px;font-weight:700;margin:0">Next Block Minimal Adjustments</h2>' +
+              '<p class="row-sub" style="margin:3px 0 0">' +
+                (gate.sufficient
+                  ? r.proposals.length + ' single-parameter proposals ready (' + accepted.length + ' accepted in DEMO sandbox).'
+                  : 'Data-Sufficiency Gate locked — review missing exposure requirements.') +
+              '</p>' +
+            '</div>' +
+            (gate.sufficient ? statusBadge("Sufficient", "Gate Open") : statusBadge("Warning", "Gate Locked")) +
+          '</div>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn-primary" style="flex:1" data-action="nav-tab" data-tab="next">Open Next Block (' + r.proposals.length + ') →</button>' +
+            '<button type="button" class="btn-secondary" data-action="nav-tab" data-tab="review">Set Tables</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
+      renderFooterNote()
+    );
+  }
+
+  function renderExerciseSetTable(it) {
+    const unitLabel = state.settings.units;
+    const prevStr = fmtWeight(it.planKg) + " × " + it.planReps;
+    const rows = it.latestSetRows || [];
+    let tbody = "";
+
+    for (let idx = 0; idx < it.planSets; idx++) {
+      const sr = rows[idx] || { kg: null, reps: "—", state: "missed", label: "Unlogged" };
+      const isDone = sr.state === "done";
+      const isSplit = sr.state === "split";
+      const loadCell = sr.kg != null ? fmtWeightBare(sr.kg) : "—";
+
+      let checkCell = '<span class="check-pill missed"><span aria-hidden="true">—</span><span>' + esc(sr.label) + '</span></span>';
+      if (isDone) {
+        checkCell = '<span class="check-pill done"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#2FBF71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.5"/></svg><span>' + esc(sr.label) + '</span></span>';
+      } else if (isSplit) {
+        checkCell = '<span class="check-pill split"><span aria-hidden="true">!</span><span>' + esc(sr.label) + '</span></span>';
+      }
+
+      tbody +=
+        '<tr class="' + (isDone ? 'row-completed' : '') + '">' +
+          '<td><span class="set-num-pill">' + (idx + 1) + '</span></td>' +
+          '<td style="color:var(--text-secondary)">' + esc(prevStr) + '</td>' +
+          '<td style="font-weight:700">' + esc(loadCell) + '</td>' +
+          '<td style="font-weight:700">' + esc(sr.reps) + '</td>' +
+          '<td>' + checkCell + '</td>' +
+        '</tr>';
+    }
+
+    return (
+      '<table class="set-table" aria-label="Planned vs recorded set table for ' + esc(it.name) + '">' +
+        '<thead>' +
+          '<tr>' +
+            '<th>Set</th>' +
+            '<th>Previous</th>' +
+            '<th>' + esc(unitLabel) + '</th>' +
+            '<th>Reps</th>' +
+            '<th>✓</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + tbody + '</tbody>' +
+      '</table>'
+    );
+  }
+
+  function renderReview() {
+    const r = getRoutine();
+    const rs = state.reviewState;
+
+    const previewStates = [
+      { id: "normal", label: "Normal" },
+      { id: "empty", label: "Empty account" },
+      { id: "noroutine", label: "No routine" },
+      { id: "short", label: "Short history" },
+      { id: "error", label: "API error" }
+    ];
+
+    const headerHtml =
+      '<div class="screen-header">' +
+        '<h1 class="screen-title">Review</h1>' +
+        '<p class="screen-subtitle">Planned vs. actual exercise set tables · ' + esc(WINDOW_LABEL) + ' (28d)</p>' +
+      '</div>';
+
+    const topControls =
+      '<section class="section-block" aria-label="Review controls and state switcher">' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="section-head">' +
+            '<span class="section-title">Preview States (DEMO)</span>' +
+            '<span class="section-sub">Fixed 28d: ' + esc(WINDOW_LABEL) + '</span>' +
+          '</div>' +
+          '<div class="chip-row" role="group" aria-label="Review state preview">' +
+            previewStates.map(function(ps) {
+              return '<button type="button" class="chip" aria-pressed="' + (rs === ps.id) + '" data-action="set-review-state" data-rstate="' + ps.id + '" data-focus-key="rst-' + ps.id + '">' + esc(ps.label) + '</button>';
+            }).join("") +
+          '</div>' +
+          '<div>' +
+            '<label for="rev-routine-select" class="sr-only">Routine Selector</label>' +
+            '<div class="select-wrap">' +
+              '<select id="rev-routine-select" class="native-select" data-action="select-routine" data-focus-key="rev-routine"' + (rs === "noroutine" ? ' disabled' : '') + '>' +
+                Object.keys(ROUTINES).map(function(k) {
+                  const rt = ROUTINES[k];
+                  return '<option value="' + esc(rt.id) + '"' + (rt.id === r.id ? ' selected' : '') + '>' + esc(rt.name) + '</option>';
+                }).join("") +
+              '</select>' +
+              '<span class="select-chevron" aria-hidden="true">▾</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</section>';
+
+    if (state.reviewLoading) {
+      return headerHtml + topControls +
+        '<div class="card" style="display:flex;flex-direction:column;gap:10px">' +
+          '<span class="section-title">Loading Synthetic Set Tables…</span>' +
+          '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>' +
+        '</div>' + renderFooterNote();
+    }
+
+    if (rs === "empty") {
+      return headerHtml + topControls +
+        '<section class="state-box" aria-label="Empty account state">' +
+          statusBadge("Neutral", "0 Workouts Observed") +
+          '<h2 class="state-title">No Recorded Workouts in 28-Day Window</h2>' +
+          '<p class="state-desc">Zero workouts were recorded between Nov 19 and Dec 16, 2026 in this synthetic account state. Execution comparison requires recorded set logs.</p>' +
+          '<button type="button" class="btn-primary" data-action="review-recover" data-mode="load-sample">Load Synthetic Sample Workouts</button>' +
+        '</section>' + renderFooterNote();
+    }
+
+    if (rs === "noroutine") {
+      return headerHtml + topControls +
+        '<section class="state-box" aria-label="No routine state">' +
+          statusBadge("Ambiguous", "Unstructured Logs Only") +
+          '<h2 class="state-title">No Active Routine Selected for Comparison</h2>' +
+          '<p class="state-desc">11 ad-hoc workouts were observed in the 28-day window, but no baseline routine template is attached. Attach a demo routine to run planned-vs-recorded matching.</p>' +
+          '<button type="button" class="btn-primary" data-action="review-recover" data-mode="attach-routine">Attach Demo Routine (Upper/Lower 4-Day)</button>' +
+        '</section>' + renderFooterNote();
+    }
+
+    if (rs === "error") {
+      return headerHtml + topControls +
+        '<section class="state-box" aria-label="API error state">' +
+          statusBadge("Error", "ERR_COMPARISON_502 · Attempt #" + state.reviewErrCount) +
+          '<h2 class="state-title">Could Not Read Recorded Set Logs</h2>' +
+          '<p class="state-desc">Simulated Hevy API timeout while fetching set-level records for ' + esc(WINDOW_LABEL) + '. Planned routine targets remain intact; execution judgments are paused.</p>' +
+          '<div class="btn-row" style="justify-content:center">' +
+            '<button type="button" class="btn-primary" data-action="review-recover" data-mode="retry-pass">Retry Read (Sim Success)</button>' +
+            '<button type="button" class="btn-secondary" data-action="review-recover" data-mode="retry-fail">Retry (Sim Error Again)</button>' +
+          '</div>' +
+        '</section>' + renderFooterNote();
+    }
+
+    const isShort = rs === "short";
+    const sourceItems = isShort
+      ? r.items.slice(0, 3).map(function(it, idx) {
+          return Object.assign({}, it, {
+            actExposures: idx === 2 ? 0 : 1,
+            actSetsDone: idx === 2 ? 0 : it.planSets,
+            actSetsPlan: it.planSets * 4,
+            actRepSummary: idx === 2 ? "0 sets recorded" : "Single baseline session (n=1)",
+            status: idx === 2 ? "Unmatched" : "Confirmed",
+            latestSetRows: idx === 2
+              ? it.latestSetRows.map(function() { return { kg: null, reps: "—", state: "missed", label: "Unlogged" }; })
+              : it.latestSetRows,
+            timestamps: idx === 2 ? ["No recorded timestamp in 6d"] : ["2026-12-14T17:45Z"],
+            holdReason: "Short history preview: only " + (idx === 2 ? "0" : "1") + " exposure recorded inside the 28-day window (minimum threshold: 3 comparable exposures). Not enough data to judge trend."
+          });
+        })
+      : r.items;
+
+    const counts = { all: sourceItems.length, Confirmed: 0, Estimated: 0, Unmatched: 0, Ambiguous: 0 };
+    sourceItems.forEach(function(it) {
+      if (counts[it.status] != null) counts[it.status]++;
+    });
+
+    const filtered = state.matchFilter === "all"
+      ? sourceItems
+      : sourceItems.filter(function(it) { return it.status === state.matchFilter; });
+
+    const shortBanner = isShort
+      ? '<div class="callout-box callout-gold">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            statusBadge("Warning", "Short History (6 Days)") +
+            '<button type="button" class="btn-secondary" data-action="review-recover" data-mode="restore-28d">Restore Full 28d Demo</button>' +
+          '</div>' +
+          '<p class="detail-text">Only 2 workouts observed inside ' + esc(WINDOW_LABEL) + '. Set tables show initial baseline logs while withholding progression judgments.</p>' +
+        '</div>'
+      : '';
+
+    const filterChipsHtml =
+      '<section class="section-block" aria-label="Match status filter">' +
+        '<div class="chip-row" role="group" aria-label="Filter exercises by match status">' +
+          ["all", "Confirmed", "Estimated", "Unmatched", "Ambiguous"].map(function(fk) {
+            const label = fk === "all" ? "All" : fk;
+            const active = state.matchFilter === fk;
+            return (
+              '<button type="button" class="chip" aria-pressed="' + active + '" data-action="set-match-filter" data-filter="' + fk + '" data-focus-key="flt-' + fk + '">' +
+                '<span>' + esc(label) + '</span><span>(' + counts[fk] + ')</span>' +
+              '</button>'
+            );
+          }).join("") +
+        '</div>' +
+      '</section>';
+
+    let rowsHtml = "";
+    if (filtered.length === 0) {
+      rowsHtml =
+        '<div class="state-box">' +
+          statusBadge("Neutral", "0 Matching Exercises") +
+          '<h3 class="state-title">No "' + esc(state.matchFilter) + '" Exercises</h3>' +
+          '<p class="state-desc">No routine slots matched this filter in ' + esc(r.name) + '.</p>' +
+          '<button type="button" class="btn-secondary" data-action="set-match-filter" data-filter="all">Show All (' + counts.all + ')</button>' +
+        '</div>';
+    } else {
+      rowsHtml =
+        '<section class="section-block" aria-label="Exercise comparison cards">' +
+          filtered.map(function(it) {
+            const exp = !!state.expandedRows[it.id];
+            const hasProp = !isShort && r.proposals.some(function(p) { return p.itemId === it.id; });
+            const evLvl = state.settings.evidenceLevel;
+
+            return (
+              '<article class="exercise-card" id="row-' + esc(it.id) + '">' +
+                '<div class="exercise-body">' +
+                  '<div class="exercise-top">' +
+                    '<div>' +
+                      '<h3 class="exercise-title">' + esc(it.name) + '</h3>' +
+                      '<div class="exercise-slot">' + esc(it.slot) + ' · ' + it.actExposures + ' exposures (' + it.actSetsDone + '/' + it.actSetsPlan + ' sets in 28d)</div>' +
+                    '</div>' +
+                    statusBadge(it.status, it.status) +
+                  '</div>' +
+
+                  '<div class="pva-strip">' +
+                    '<div class="pva-box">' +
+                      '<div class="pva-label">Planned</div>' +
+                      '<div class="pva-val">' + it.planSets + ' × ' + esc(it.planReps) + ' @ ' + esc(fmtWeight(it.planKg)) + '</div>' +
+                      '<div class="pva-sub">' + it.actSetsPlan + ' scheduled sets</div>' +
+                    '</div>' +
+                    '<div class="pva-box">' +
+                      '<div class="pva-label">Actual Recorded</div>' +
+                      '<div class="pva-val">' + esc(it.actRepSummary) + '</div>' +
+                      '<div class="pva-sub">' + (it.actKg != null ? '@ ' + esc(fmtWeight(it.actKg)) : 'No load logged') + '</div>' +
+                    '</div>' +
+                  '</div>' +
+
+                  renderExerciseSetTable(it) +
+                '</div>' +
+
+                '<button type="button" class="evidence-toggle-bar" data-action="toggle-review-row" data-item-id="' + esc(it.id) + '" data-focus-key="row-' + esc(it.id) + '" aria-expanded="' + exp + '">' +
+                  '<span>' + (it.holdReason ? 'Judgment withheld — inspect rationale' : 'Comparable evidence & source fields') + '</span>' +
+                  '<span style="color:var(--action-primary)">' + (exp ? 'Hide Evidence ▴' : 'Show Evidence ▾') + '</span>' +
+                '</button>' +
+
+                (exp ? (
+                  '<div class="evidence-drawer">' +
+                    (it.holdReason
+                      ? '<div class="callout-box callout-gold"><strong>Why we are not judging this yet</strong><span>' + esc(it.holdReason) + '</span></div>'
+                      : '') +
+                    '<p class="detail-text"><strong>Matching Rationale:</strong> ' + esc(it.rationale) + '</p>' +
+                    (evLvl !== "compact"
+                      ? '<p class="detail-text"><strong>Recorded Timestamps (' + it.timestamps.length + '):</strong> ' + esc(it.timestamps.join(" · ")) + '</p>'
+                      : '') +
+                    (evLvl === "verbose"
+                      ? '<div class="mono-block">source_fields: ' + esc(JSON.stringify(it.fields)) + ' | target_load_kg: ' + esc(it.planKg) + '</div>'
+                      : '<div class="mono-block">routine_item_id: ' + esc(it.fields.routine_item_id || "null (inferred)") + ' · status: ' + esc(it.status) + ' · exposures: ' + it.actExposures + '</div>') +
+                    (hasProp
+                      ? '<div class="btn-row"><button type="button" class="btn-secondary" data-action="jump-proposal" data-item-id="' + esc(it.id) + '">Open Proposal in Next Block →</button></div>'
+                      : '') +
+                  '</div>'
+                ) : '') +
+              '</article>'
+            );
+          }).join("") +
+        '</section>';
+    }
+
+    return headerHtml + topControls + shortBanner + filterChipsHtml + rowsHtml + renderFooterNote();
+  }
+
+  function renderProposalDiffTable(p) {
+    const maxSets = Math.max(p.baseSets, p.nextSets);
+    const prevDesc = fmtWeight(p.baseKg) + " × " + p.baseReps;
+    const nextDesc = fmtWeight(p.nextKg) + " × " + p.nextReps;
+    const kgDelta = p.nextKg - p.baseKg;
+    let rowsHtml = "";
+
+    for (let i = 1; i <= maxSets; i++) {
+      const inBase = i <= p.baseSets;
+      const inNext = i <= p.nextSets;
+      let prevCell = inBase ? prevDesc : "— (new set)";
+      let propCell = inNext ? nextDesc : "— (removed)";
+      let deltaCell = '<span class="delta-same">0 ' + esc(state.settings.units) + '</span>';
+
+      if (inBase && !inNext) {
+        deltaCell = '<span class="delta-gold">−1 set</span>';
+      } else if (!inBase && inNext) {
+        deltaCell = '<span class="delta-pos">+1 set</span>';
+      } else if (kgDelta !== 0) {
+        deltaCell = '<span class="' + (kgDelta > 0 ? 'delta-pos' : 'delta-gold') + '">' + esc(fmtDelta(kgDelta)) + '</span>';
+      } else if (p.baseReps !== p.nextReps) {
+        deltaCell = '<span class="delta-pos">' + esc(p.nextReps) + ' reps</span>';
+      }
+
+      rowsHtml +=
+        '<tr>' +
+          '<td><span class="set-num-pill">' + i + '</span></td>' +
+          '<td style="color:var(--text-secondary)">' + esc(prevCell) + '</td>' +
+          '<td style="font-weight:700">' + esc(propCell) + '</td>' +
+          '<td>' + deltaCell + '</td>' +
+        '</tr>';
+    }
+
+    return (
+      '<table class="set-table" aria-label="Set diff table for ' + esc(p.name) + '">' +
+        '<thead><tr><th>Set</th><th>Previous</th><th>Proposed</th><th>Δ</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>'
+    );
+  }
+
+  function renderNextBlock() {
+    const r = getRoutine();
+    const gate = evaluateGate();
+    const accepted = getAcceptedProposals();
+    const wf = state.writeFlow;
+    const isBusy = wf === "approving" || wf === "writing" || wf === "verifying" || wf === "reverting";
+
+    const headerHtml =
+      '<div class="screen-header">' +
+        '<h1 class="screen-title">Next Block</h1>' +
+        '<p class="screen-subtitle">Minimal per-item adjustments · DEMO sandbox</p>' +
+      '</div>';
+
+    const routineAndGateCard =
+      '<section class="section-block" aria-label="Routine and data sufficiency gate">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">01 · Routine &amp; Data-Sufficiency Gate</h2>' +
+          (gate.sufficient
+            ? statusBadge("Sufficient", "Sufficient Evidence")
+            : statusBadge("Warning", "Gate Locked")) +
+        '</div>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="well-secondary" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<div>' +
+              '<div style="font-size:15px;font-weight:700">' + esc(r.name) + '</div>' +
+              '<div class="row-sub">' + esc(r.cadence) + ' · Baseline ' + esc(r.revision) + '</div>' +
+            '</div>' +
+            statusBadge("Simulated", "28D Window") +
+          '</div>' +
+          '<ul class="check-list">' +
+            gate.checks.map(function(c) {
+              return (
+                '<li>' +
+                  '<span style="font-weight:800;color:' + (c.ok ? 'var(--status-green)' : 'var(--status-gold)') + '" aria-hidden="true">' + (c.ok ? '✓' : '!') + '</span>' +
+                  '<span>' + esc(c.text) + '</span>' +
+                '</li>'
+              );
+            }).join("") +
+          '</ul>' +
+          (!gate.sufficient
+            ? '<div class="callout-box callout-gold"><strong>Proposals Disabled — Reasons</strong><span>' + esc(gate.reasons.join(" ")) + '</span></div>'
+            : '') +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn-secondary" data-action="toggle-force-insufficient" data-focus-key="force-gate" aria-pressed="' + state.forceInsufficientGate + '">' +
+              (state.forceInsufficientGate ? 'Restore Sufficient Gate (Auto)' : 'Simulate Insufficient Evidence Gate') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card-grouped">' +
+          '<button type="button" class="grouped-row" role="switch" aria-checked="' + state.writeBackUnavailable + '" data-action="toggle-writeback-unavail" data-focus-key="wb-toggle">' +
+            '<div class="row-main">' +
+              '<span class="row-title">Simulate "Write-back unavailable"</span>' +
+              '<span class="row-sub">Switches Next Block to read-only mode with copy-summary fallback</span>' +
+            '</div>' +
+            '<span class="toggle-switch' + (state.writeBackUnavailable ? ' on' : '') + '" aria-hidden="true"><span class="toggle-knob"></span></span>' +
+          '</button>' +
+        '</div>' +
+        (state.writeBackUnavailable
+          ? '<div class="callout-box callout-gold"><strong>Read-Only Mode Active — Why Write-Back Is Unavailable</strong><span>Simulated Hevy API routine write permission is unavailable (read-only key or mutation disabled). Assemble decisions below and use Copy Summary instead.</span></div>'
+          : '') +
+      '</section>';
+
+    const proposalsHtml =
+      '<section class="section-block" aria-label="Minimal per-item proposals">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">02 · Decide — Per-Item Diffs (' + r.proposals.length + ')</h2>' +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn-text" data-action="bulk-proposals" data-bulk="accept-all"' + (!gate.sufficient || isBusy ? ' disabled' : '') + '>Accept All</button>' +
+            '<button type="button" class="btn-text" data-action="bulk-proposals" data-bulk="restore-all"' + (!gate.sufficient || isBusy ? ' disabled' : '') + '>Restore All</button>' +
+          '</div>' +
+        '</div>' +
+        r.proposals.map(function(p) {
+          const dec = state.decisions[p.id] || "pending";
+          const locked = !gate.sufficient || isBusy;
+
+          return (
+            '<article class="card prop-card' + (!gate.sufficient ? ' gate-locked' : '') + '" id="prop-' + esc(p.itemId) + '" style="display:flex;flex-direction:column;gap:12px">' +
+              '<div class="exercise-top">' +
+                '<div>' +
+                  '<h3 class="exercise-title">' + esc(p.name) + '</h3>' +
+                  '<div class="exercise-slot">' + esc(p.slot) + ' · Baseline ' + p.baseSets + ' × ' + esc(p.baseReps) + ' @ ' + esc(fmtWeight(p.baseKg)) + ' → ' + p.nextSets + ' × ' + esc(p.nextReps) + ' @ ' + esc(fmtWeight(p.nextKg)) + '</div>' +
+                '</div>' +
+                (dec === "accepted"
+                  ? statusBadge("Accepted", "Accepted")
+                  : dec === "rejected"
+                    ? statusBadge("Neutral", "Rejected")
+                    : statusBadge("Simulated", "Pending")) +
+              '</div>' +
+
+              renderProposalDiffTable(p) +
+
+              '<p class="detail-text"><strong>Explain:</strong> ' + esc(p.explain) + '</p>' +
+              (state.settings.evidenceLevel !== "compact"
+                ? '<p class="detail-text"><strong>Decide:</strong> ' + esc(p.decide) + '</p>'
+                : '') +
+              (state.settings.evidenceLevel === "verbose"
+                ? '<p class="detail-text"><strong>Verify next:</strong> ' + esc(p.verify) + '</p>'
+                : '') +
+
+              '<div class="prop-actions-grid">' +
+                '<button type="button" class="btn-primary" data-action="proposal-decision" data-prop-id="' + esc(p.id) + '" data-decision="accepted" data-focus-key="acc-' + esc(p.id) + '"' + (locked || dec === "accepted" ? ' disabled' : '') + '>' +
+                  (dec === "accepted" ? '✓ Accepted' : 'Accept') +
+                '</button>' +
+                '<button type="button" class="btn-outline" data-action="proposal-decision" data-prop-id="' + esc(p.id) + '" data-decision="rejected" data-focus-key="rej-' + esc(p.id) + '"' + (locked || dec === "rejected" ? ' disabled' : '') + '>' +
+                  (dec === "rejected" ? 'Rejected' : 'Reject') +
+                '</button>' +
+              '</div>' +
+
+              '<div class="prop-sub-row">' +
+                '<button type="button" class="btn-text" data-action="proposal-decision" data-prop-id="' + esc(p.id) + '" data-decision="pending" data-focus-key="res-' + esc(p.id) + '"' + (locked || dec === "pending" ? ' disabled' : '') + '>Restore</button>' +
+                '<span class="section-sub">DEMO — simulated</span>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("") +
+      '</section>';
+
+    let verifyBody = "";
+    if (wf === "approving" || wf === "writing" || wf === "verifying") {
+      const s1 = wf === "approving" ? "active" : "done";
+      const s2 = wf === "approving" ? "" : (wf === "writing" ? "active" : "done");
+      const s3 = wf === "verifying" ? "active" : "";
+      verifyBody =
+        '<div class="stepper" aria-live="polite">' +
+          '<div class="step-item ' + s1 + '">' + (s1 === "active" ? '<span class="spinner"></span>' : '✓') + '<span>1. Approving staged diff (' + accepted.length + ' item(s)) — DEMO simulated</span></div>' +
+          '<div class="step-item ' + s2 + '">' + (s2 === "active" ? '<span class="spinner"></span>' : (s2 === "done" ? '✓' : '○')) + '<span>2. Simulating in-memory write-back (no real account touched)</span></div>' +
+          '<div class="step-item ' + s3 + '">' + (s3 === "active" ? '<span class="spinner"></span>' : '○') + '<span>3. Simulating read-back field verification</span></div>' +
+        '</div>';
+    } else if (wf === "reverting") {
+      verifyBody =
+        '<div class="stepper" aria-live="polite">' +
+          '<div class="step-item active"><span class="spinner"></span><span>Simulating Undo revert &amp; baseline read-back (' + esc(r.revision) + ')…</span></div>' +
+        '</div>';
+    } else if (wf === "verified") {
+      verifyBody =
+        '<div class="callout-box callout-green">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<strong style="font-size:14px;color:var(--text-primary)">Simulated Read-Back Verified</strong>' +
+            statusBadge("Confirmed", "DEMO — No real write") +
+          '</div>' +
+          '<p class="detail-text">In-memory read-back matched all ' + accepted.length + ' accepted adjustment(s) against baseline ' + esc(r.revision) + '. Nothing was written to any real account.</p>' +
+          '<div class="mono-block">' +
+            accepted.map(function(p) {
+              return esc(p.name) + ': ' + p.baseSets + 'x' + esc(p.baseReps) + ' @ ' + esc(fmtWeight(p.baseKg)) +
+                ' → read-back ' + p.nextSets + 'x' + esc(p.nextReps) + ' @ ' + esc(fmtWeight(p.nextKg)) + ' [SIM_VERIFIED]';
+            }).join("\n") +
+          '</div>' +
+          '<div class="btn-row" style="margin-top:4px">' +
+            '<button type="button" class="btn-primary" data-action="undo-writeback" data-focus-key="undo-wb">Undo Simulated Write-Back</button>' +
+            '<button type="button" class="btn-secondary" data-action="copy-summary" data-focus-key="copy-sum">Copy Summary</button>' +
+          '</div>' +
+        '</div>';
+    } else if (wf === "reverted") {
+      verifyBody =
+        '<div class="callout-box callout-info">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
+            '<strong style="font-size:14px;color:var(--text-primary)">Simulated Undo Complete</strong>' +
+            statusBadge("Simulated", "Reverted to " + r.revision) +
+          '</div>' +
+          '<p class="detail-text">Local sandbox reverted to baseline ' + esc(r.revision) + ' and verified via simulated read-back.</p>' +
+        '</div>';
+    } else {
+      verifyBody =
+        '<p class="detail-text">Use the sticky write-back bar below to simulate Approve → Write-Back → Read-Back verification, or copy a plain-text summary.</p>';
+    }
+
+    const verifySection =
+      '<section class="section-block" id="verify-panel" aria-label="Verification and summary">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">03 · Verify — Simulated Read-Back</h2>' +
+          '<span class="section-sub">' + accepted.length + ' accepted of ' + r.proposals.length + '</span>' +
+        '</div>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
+          '<div class="callout-box callout-gold"><strong>DEMO — simulated, nothing is written to any real account</strong><span>All approvals, write-backs, read-back checks, and undos execute strictly in local browser memory on synthetic demo data.</span></div>' +
+          verifyBody +
+          '<div class="btn-row">' +
+            '<button type="button" class="btn-secondary" data-action="copy-summary" data-focus-key="copy-btn">' +
+              (state.writeBackUnavailable ? 'Copy Adjustment Summary (Read-Only)' : 'Copy Plain-Text Summary') +
+            '</button>' +
+          '</div>' +
+          (state.showCopyBox
+            ? '<div>' +
+                '<label for="copy-preview-box" style="display:block;font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px">Formatted Summary (Local Text Preview)</label>' +
+                '<textarea id="copy-preview-box" class="copy-area" readonly>' + esc(state.copiedText || buildSummaryText()) + '</textarea>' +
+              '</div>'
+            : '') +
+        '</div>' +
+      '</section>';
+
+    return headerHtml + routineAndGateCard + proposalsHtml + verifySection + renderFooterNote();
+  }
+
+  function renderStickyWriteBar() {
+    const bar = document.getElementById("sticky-writebar");
+    const app = document.getElementById("app");
+    if (state.tab !== "next") {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      app.classList.remove("has-sticky-bar");
+      return;
+    }
+
+    app.classList.add("has-sticky-bar");
+    bar.hidden = false;
+
+    const gate = evaluateGate();
+    const accepted = getAcceptedProposals();
+    const wf = state.writeFlow;
+    const isBusy = wf === "approving" || wf === "writing" || wf === "verifying" || wf === "reverting";
+    const canRunWrite = gate.sufficient && !state.writeBackUnavailable && accepted.length > 0 && !isBusy && wf !== "verified";
+
+    let countLabel = accepted.length + " pending change" + (accepted.length === 1 ? "" : "s");
+    if (!gate.sufficient) {
+      countLabel = "Gate locked · 0 writable changes";
+    } else if (wf === "verified") {
+      countLabel = "Verified (" + accepted.length + " simulated change" + (accepted.length === 1 ? "" : "s") + ")";
+    } else if (state.writeBackUnavailable) {
+      countLabel = "Read-only · " + accepted.length + " selected";
+    }
+
+    let actionBtnHtml = "";
+    if (state.writeBackUnavailable) {
+      actionBtnHtml = '<button type="button" class="btn-primary" data-action="copy-summary" data-focus-key="sticky-copy">Copy Summary</button>';
+    } else if (wf === "verified") {
+      actionBtnHtml = '<button type="button" class="btn-secondary" data-action="undo-writeback" data-focus-key="sticky-undo">Undo Write-Back</button>';
+    } else if (isBusy) {
+      actionBtnHtml = '<button type="button" class="btn-primary" disabled><span class="spinner" aria-hidden="true"></span>Simulating…</button>';
+    } else {
+      actionBtnHtml =
+        '<button type="button" class="btn-primary" data-action="run-writeback" data-focus-key="sticky-wb"' + (!canRunWrite ? ' disabled' : '') + '>' +
+          'Approve &amp; Write-Back (' + accepted.length + ')' +
+        '</button>';
+    }
+
+    bar.innerHTML =
+      '<div class="writebar-row">' +
+        '<span class="writebar-count" id="sticky-pending-count">' + esc(countLabel) + '</span>' +
+        actionBtnHtml +
+      '</div>' +
+      '<div class="writebar-demo-note">DEMO — simulated, nothing is written to any real account</div>';
+  }
+
+  function renderSettings() {
+    const s = state.settings;
+    const resolved = resolveThemeName(s.theme);
+    const aboutItems = [
+      {
+        key: "edv",
+        title: "Explain / Decide / Verify",
+        body: "Separates descriptive observation of planned vs recorded sets (Explain), gated minimal single-parameter proposals (Decide), and read-back verification or undo (Verify)."
+      },
+      {
+        key: "bounds",
+        title: "Neutral Evidence Boundaries",
+        body: "Uses strictly neutral observation language (\"observed\", \"recorded\", \"not enough data to judge\"). Does not compute readiness or recovery scores, and never provides medical or coaching diagnoses."
+      },
+      {
+        key: "local",
+        title: "Zero External Requests",
+        body: "100% self-contained in-browser prototype using synthetic demo data. Simulated write-back never contacts or modifies any external account."
+      }
+    ];
+
+    return (
+      '<div class="screen-header">' +
+        '<h1 class="screen-title">Settings</h1>' +
+        '<p class="screen-subtitle">Theme, units, evidence detail &amp; third-party disclosure</p>' +
+      '</div>' +
+
+      '<section class="section-block" aria-label="Appearance and display preferences">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Appearance &amp; Units</h2>' +
+          '<span class="section-sub">Active theme: ' + esc(s.theme) + ' (' + esc(resolved) + ')</span>' +
+        '</div>' +
+
+        '<div class="card-grouped">' +
+          '<div class="grouped-row" style="flex-direction:column;align-items:stretch;gap:8px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span class="row-title">Theme</span>' +
+              '<span class="row-sub">Default Dark · System follows OS</span>' +
+            '</div>' +
+            '<div class="segmented" role="group" aria-label="Color theme">' +
+              ["system", "dark", "light"].map(function(th) {
+                const label = th === "system" ? "System" : (th === "dark" ? "Dark" : "Light");
+                return (
+                  '<button type="button" class="seg-btn" aria-pressed="' + (s.theme === th) + '" data-action="set-theme" data-theme-val="' + th + '" data-focus-key="th-' + th + '">' +
+                    label +
+                  '</button>'
+                );
+              }).join("") +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grouped-row">' +
+            '<div class="row-main">' +
+              '<span class="row-title">Weight Units</span>' +
+              '<span class="row-sub">Sample: ' + esc(fmtWeight(80)) + '</span>' +
+            '</div>' +
+            '<div class="segmented" style="width:144px" role="group" aria-label="Weight units">' +
+              '<button type="button" class="seg-btn" aria-pressed="' + (s.units === "kg") + '" data-action="set-units" data-units="kg" data-focus-key="u-kg">kg</button>' +
+              '<button type="button" class="seg-btn" aria-pressed="' + (s.units === "lb") + '" data-action="set-units" data-units="lb" data-focus-key="u-lb">lb</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grouped-row">' +
+            '<div class="row-main">' +
+              '<span class="row-title">Week Start</span>' +
+              '<span class="row-sub">28-day calendar alignment</span>' +
+            '</div>' +
+            '<div class="segmented" style="width:164px" role="group" aria-label="Week start">' +
+              '<button type="button" class="seg-btn" aria-pressed="' + (s.weekStart === "mon") + '" data-action="set-week-start" data-week-start="mon" data-focus-key="ws-mon">Mon</button>' +
+              '<button type="button" class="seg-btn" aria-pressed="' + (s.weekStart === "sun") + '" data-action="set-week-start" data-week-start="sun" data-focus-key="ws-sun">Sun</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grouped-row">' +
+            '<div class="row-main">' +
+              '<label for="ev-level-select" class="row-title">Evidence Detail</label>' +
+              '<span class="row-sub">Timestamps &amp; raw field verbosity</span>' +
+            '</div>' +
+            '<div class="select-wrap" style="width:170px">' +
+              '<select id="ev-level-select" class="native-select" data-action="set-evidence-level" data-focus-key="ev-lvl">' +
+                '<option value="compact"' + (s.evidenceLevel === "compact" ? ' selected' : '') + '>Compact</option>' +
+                '<option value="standard"' + (s.evidenceLevel === "standard" ? ' selected' : '') + '>Standard</option>' +
+                '<option value="verbose"' + (s.evidenceLevel === "verbose" ? ' selected' : '') + '>Verbose (IDs)</option>' +
+              '</select>' +
+              '<span class="select-chevron" aria-hidden="true">▾</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<button type="button" class="grouped-row" role="switch" aria-checked="' + s.reduceMotion + '" data-action="toggle-reduce-motion" data-focus-key="rm-toggle">' +
+            '<div class="row-main">' +
+              '<span class="row-title">Reduce Motion</span>' +
+              '<span class="row-sub">Disables bar transitions, shimmers &amp; delays</span>' +
+            '</div>' +
+            '<span class="toggle-switch' + (s.reduceMotion ? ' on' : '') + '" aria-hidden="true"><span class="toggle-knob"></span></span>' +
+          '</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="section-block" aria-label="Independent third-party disclaimer">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Independent Identity &amp; Data Source</h2>' +
+          statusBadge("Simulated", "Third-Party Tool") +
+        '</div>' +
+        '<div class="card" style="display:flex;flex-direction:column;gap:8px">' +
+          '<p class="detail-text"><strong>Not an Official Hevy Product:</strong> Training Execution Intelligence is an independent third-party analysis tool. It is <strong>not affiliated with or endorsed by Hevy</strong> (Hevy Studios), and uses zero official logos or proprietary assets.</p>' +
+          '<p class="detail-text"><strong>Hevy API Data Source:</strong> In live operation, user-authorized workout logs and routine templates are read via the <strong>Hevy API</strong>. In this interactive prototype, all datasets are <strong>Synthetic demo data</strong> and write-back actions are 100% simulated in browser memory.</p>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="section-block" aria-label="Methodology and limitations">' +
+        '<div class="section-head">' +
+          '<h2 class="section-title">Methodology &amp; Limitations</h2>' +
+          '<span class="section-sub">Tap row to expand</span>' +
+        '</div>' +
+        '<div class="card-grouped">' +
+          aboutItems.map(function(item) {
+            const open = !!state.aboutOpen[item.key];
+            return (
+              '<div style="border-bottom:1px solid var(--border-divider)">' +
+                '<button type="button" class="grouped-row" style="border-bottom:none" data-action="toggle-about" data-about="' + item.key + '" data-focus-key="abt-' + item.key + '" aria-expanded="' + open + '">' +
+                  '<div class="row-main"><span class="row-title">' + esc(item.title) + '</span></div>' +
+                  '<span class="chevron-glyph' + (open ? ' open' : '') + '" aria-hidden="true">›</span>' +
+                '</button>' +
+                (open
+                  ? '<div style="padding:0 16px 14px"><p class="detail-text">' + esc(item.body) + '</p></div>'
+                  : '') +
+              '</div>'
+            );
+          }).join("") +
+        '</div>' +
+      '</section>' +
+
+      '<section class="section-block" aria-label="Demo reset">' +
+        '<div class="card-grouped">' +
+          '<button type="button" class="grouped-row" data-action="reset-demo-data" data-focus-key="reset-all">' +
+            '<div class="row-main">' +
+              '<span class="row-title destructive-text">Reset Demo Data &amp; Sandbox State</span>' +
+              '<span class="row-sub">Restores Dark theme, Connected sim, Upper/Lower 4-Day &amp; defaults</span>' +
+            '</div>' +
+            '<span class="chevron-glyph" aria-hidden="true">›</span>' +
+          '</button>' +
+        '</div>' +
+      '</section>' +
+
+      renderFooterNote()
+    );
+  }
+
+  function findSessionById(sessId) {
+    const keys = Object.keys(ROUTINES);
+    for (let i = 0; i < keys.length; i++) {
+      const list = ROUTINES[keys[i]].sessions;
+      for (let j = 0; j < list.length; j++) {
+        if (list[j].id === sessId) return list[j];
+      }
+    }
+    return null;
+  }
+
+  function renderModal() {
+    const root = document.getElementById("modal-root");
+    if (!modalSessionId) {
+      root.innerHTML = "";
+      return;
+    }
+    const sess = findSessionById(modalSessionId);
+    if (!sess) {
+      modalSessionId = null;
+      root.innerHTML = "";
+      return;
+    }
+
+    const unitLabel = state.settings.units;
+
+    root.innerHTML =
+      '<div class="modal-backdrop" data-action="backdrop-close">' +
+        '<div class="modal-sheet" id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">' +
+          '<div class="modal-head">' +
+            '<div>' +
+              '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">' +
+                statusBadge("Simulated", "Synthetic demo data") +
+                statusBadge(sess.matchBadge, sess.matchBadge) +
+              '</div>' +
+              '<h2 id="modal-title" style="font-size:18px;font-weight:800;margin:0">' + esc(sess.title) + '</h2>' +
+              '<div class="row-sub" style="margin-top:2px">' +
+                esc(sess.date) + ' at ' + esc(sess.time) + ' · ' + esc(sess.duration) + ' · Vol ' + esc(fmtVolume(sess.volKg)) +
+              '</div>' +
+            '</div>' +
+            '<button type="button" id="modal-close-btn" class="btn-secondary" data-action="close-modal" aria-label="Close session details">Done</button>' +
+          '</div>' +
+          '<div class="modal-body">' +
+            sess.exercises.map(function(ex) {
+              const totalRows = Math.max(ex.planSets || 3, ex.recorded.length);
+              const prevText = fmtWeight(ex.planKg) + " × " + (ex.planReps || "—");
+              let rowsHtml = "";
+              for (let idx = 0; idx < totalRows; idx++) {
+                const rec = ex.recorded[idx];
+                rowsHtml +=
+                  '<tr class="' + (rec ? 'row-completed' : '') + '">' +
+                    '<td><span class="set-num-pill">' + (idx + 1) + '</span></td>' +
+                    '<td style="color:var(--text-secondary)">' + esc(prevText) + '</td>' +
+                    '<td style="font-weight:700">' + (rec ? esc(fmtWeightBare(rec[0])) : '—') + '</td>' +
+                    '<td style="font-weight:700">' + (rec ? esc(rec[1]) : '—') + '</td>' +
+                    '<td>' +
+                      (rec
+                        ? '<span class="check-pill done"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#2FBF71" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.3l3 3 6-6.5"/></svg><span>Completed</span></span>'
+                        : '<span class="check-pill missed"><span>— Omitted</span></span>') +
+                    '</td>' +
+                  '</tr>';
+              }
+
+              return (
+                '<div class="card" style="display:flex;flex-direction:column;gap:10px">' +
+                  '<div class="exercise-top">' +
+                    '<strong class="exercise-title">' + esc(ex.name) + '</strong>' +
+                    statusBadge(ex.status, ex.status) +
+                  '</div>' +
+                  '<table class="set-table">' +
+                    '<thead><tr><th>Set</th><th>Previous</th><th>' + esc(unitLabel) + '</th><th>Reps</th><th>✓</th></tr></thead>' +
+                    '<tbody>' + rowsHtml + '</tbody>' +
+                  '</table>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+                    '<span class="row-sub">' + esc(ex.note) + '</span>' +
+                    '<button type="button" class="btn-text" data-action="go-review-item" data-item-id="' + esc(ex.itemId) + '">Inspect in Review →</button>' +
+                  '</div>' +
+                '</div>'
+              );
+            }).join("") +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    const closeBtn = document.getElementById("modal-close-btn");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function updateChrome() {
+    const trackBadge = document.querySelector("[data-track-badge]");
+    if (trackBadge) {
+      const trackBadgeText = trackBadge.querySelector("span");
+      if (state.accountStatus === "loading") {
+        trackBadge.classList.remove("tone-gold");
+        trackBadge.classList.add("tone-info");
+        trackBadge.title = "Checking the Hevy connection";
+        if (trackBadgeText) trackBadgeText.textContent = "Checking connection";
+      } else {
+        trackBadge.classList.remove("tone-info");
+        trackBadge.classList.add("tone-gold");
+        trackBadge.title = "All sessions, routines, and logs are synthetic local objects";
+        if (trackBadgeText) trackBadgeText.textContent = "Synthetic demo data";
+      }
+    }
+    const navBtns = document.querySelectorAll("#bottom-nav .nav-btn");
+    navBtns.forEach(function(btn) {
+      if (btn.getAttribute("data-tab") === state.tab) {
+        btn.setAttribute("aria-current", "page");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+    });
+
+    const gate = evaluateGate();
+    const accCount = getAcceptedProposals().length;
+    const badge = document.getElementById("nav-next-badge");
+    if (gate.sufficient && accCount > 0) {
+      badge.hidden = false;
+      badge.textContent = String(accCount);
+    } else {
+      badge.hidden = true;
+    }
+
+    const stExplain = state.tab === "overview" || state.tab === "review";
+    const stDecide = state.tab === "next" && state.writeFlow !== "verified";
+    const stVerify = state.tab === "next" && state.writeFlow === "verified";
+    document.getElementById("edv-explain").classList.toggle("active", stExplain);
+    document.getElementById("edv-decide").classList.toggle("active", stDecide);
+    document.getElementById("edv-verify").classList.toggle("active", stVerify);
+  }
+
+  function render(preserveFocus) {
+    applyThemeAndMotion();
+    const app = document.getElementById("app");
+    const bar = document.getElementById("sticky-writebar");
+    let focusKey = null;
+    if (preserveFocus && document.activeElement && (app.contains(document.activeElement) || bar.contains(document.activeElement))) {
+      focusKey = document.activeElement.getAttribute("data-focus-key");
+    }
+
+    if (state.tab === "overview") {
+      app.innerHTML = renderOverview();
+    } else if (state.tab === "review") {
+      app.innerHTML = renderReview();
+    } else if (state.tab === "next") {
+      app.innerHTML = renderNextBlock();
+    } else {
+      app.innerHTML = renderSettings();
+    }
+
+    renderStickyWriteBar();
+    updateChrome();
+
+    if (focusKey) {
+      const nextEl = document.querySelector('[data-focus-key="' + focusKey + '"]');
+      if (nextEl && !nextEl.disabled) {
+        nextEl.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function closeModal() {
+    modalSessionId = null;
+    renderModal();
+    if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+      lastTriggerEl.focus({ preventScroll: true });
+    }
+  }
+
+  document.addEventListener("click", function(e) {
+    const target = e.target.closest("[data-action]");
+    if (!target || target.disabled) return;
+    const action = target.getAttribute("data-action");
+
+    if (action === "nav-tab") {
+      const nextTab = target.getAttribute("data-tab");
+      if (nextTab && state.tab !== nextTab) {
+        state.tab = nextTab;
+        render(false);
+        window.scrollTo({ top: 0, behavior: state.settings.reduceMotion ? "auto" : "smooth" });
+      }
+      return;
+    }
+
+    if (action === "edv-jump") {
+      const stage = target.getAttribute("data-stage");
+      if (stage === "explain") {
+        state.tab = state.tab === "overview" ? "review" : "overview";
+        render(false);
+        showToast("Explain stage: comparing planned vs recorded set logs.");
+      } else if (stage === "decide") {
+        state.tab = "next";
+        render(false);
+        showToast("Decide stage: data-sufficiency gate & minimal proposals.");
+      } else if (stage === "verify") {
+        state.tab = "next";
+        render(false);
+        const vp = document.getElementById("verify-panel");
+        if (vp) vp.scrollIntoView({ behavior: state.settings.reduceMotion ? "auto" : "smooth" });
+        showToast("Verify stage: simulated read-back & undo check.");
+      }
+      return;
+    }
+
+    if (action === "set-theme") {
+      const prev = state.settings.theme;
+      const next = target.getAttribute("data-theme-val");
+      if (next && prev !== next) {
+        state.settings.theme = next;
+        render(true);
+        showToast("Theme set to " + next + ".", function() {
+          state.settings.theme = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "set-period") {
+      const prev = state.period;
+      const next = target.getAttribute("data-period");
+      if (PERIOD_META[next] && prev !== next) {
+        state.period = next;
+        render(true);
+        showToast("Observation window set to " + PERIOD_META[next].shortLabel + " (" + PERIOD_META[next].rangeLabel + ").", function() {
+          state.period = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "toggle-metric") {
+      const key = target.getAttribute("data-metric");
+      if (key) {
+        state.expandedMetrics[key] = !state.expandedMetrics[key];
+        render(true);
+      }
+      return;
+    }
+
+    if (action === "set-account-status") {
+      const prev = state.accountStatus;
+      const next = target.getAttribute("data-status");
+      if (next && prev !== next) {
+        clearTimers();
+        state.syncLoading = false;
+        state.accountStatus = next;
+        render(true);
+        showToast("Account status switched to '" + next + "' (demo).", function() {
+          state.accountStatus = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "sim-sync") {
+      const outcome = target.getAttribute("data-outcome");
+      const prevStatus = state.accountStatus;
+      clearTimers();
+      state.syncLoading = true;
+      render(true);
+      schedule(function() {
+        state.syncLoading = false;
+        if (outcome === "success") {
+          state.accountStatus = prevStatus === "demo" ? "demo" : "connected";
+          state.lastSyncNote = "Dec 16, 2026 · Just verified (simulated)";
+          render(false);
+          showToast("Simulated read succeeded — observation window verified.", function() {
+            state.accountStatus = prevStatus;
+            render(false);
+          });
+        } else {
+          state.syncAttempts += 1;
+          if (state.accountStatus !== "reconnect") state.accountStatus = "failed";
+          render(false);
+          showToast("Simulated request failed (attempt #" + state.syncAttempts + ").");
+        }
+      }, 780);
+      return;
+    }
+
+    if (action === "open-session") {
+      lastTriggerEl = target;
+      modalSessionId = target.getAttribute("data-session-id");
+      renderModal();
+      return;
+    }
+
+    if (action === "calendar-day") {
+      const iso = target.getAttribute("data-date");
+      const r = getRoutine();
+      if (state.accountStatus === "failed") {
+        showToast(iso + ": Logs unreadable while account status is Read failed.");
+        return;
+      }
+      if (state.accountStatus === "reconnect" && iso >= "2026-12-11") {
+        showToast(iso + ": Unverified date (simulated token expired Dec 10).");
+        return;
+      }
+      const matchSess = r.sessions.find(function(s) { return s.date === iso; });
+      if (matchSess) {
+        lastTriggerEl = target;
+        modalSessionId = matchSess.id;
+        renderModal();
+      } else if (r.extraWorkoutDates.indexOf(iso) !== -1) {
+        showToast(iso + ": Recorded routine session matched in 28-day window (synthetic log).");
+      } else if (r.missedDates.indexOf(iso) !== -1) {
+        showToast(iso + ": Planned routine session not recorded (0 sets observed).");
+      } else {
+        showToast(iso + ": Non-scheduled day — 0 sessions planned or recorded.");
+      }
+      return;
+    }
+
+    if (action === "close-modal" || (action === "backdrop-close" && e.target === target)) {
+      closeModal();
+      return;
+    }
+
+    if (action === "go-review-item") {
+      const itemId = target.getAttribute("data-item-id");
+      modalSessionId = null;
+      renderModal();
+      state.tab = "review";
+      state.reviewState = "normal";
+      state.matchFilter = "all";
+      if (itemId) state.expandedRows[itemId] = true;
+      render(false);
+      if (itemId) {
+        const el = document.getElementById("row-" + itemId);
+        if (el) el.scrollIntoView({ behavior: state.settings.reduceMotion ? "auto" : "smooth", block: "center" });
+      }
+      return;
+    }
+
+    if (action === "set-review-state") {
+      const nextRs = target.getAttribute("data-rstate");
+      state.reviewLoading = false;
+      state.reviewState = nextRs;
+      render(true);
+      return;
+    }
+
+    if (action === "review-recover") {
+      const mode = target.getAttribute("data-mode");
+      clearTimers();
+      state.reviewLoading = true;
+      render(false);
+      schedule(function() {
+        state.reviewLoading = false;
+        if (mode === "retry-fail") {
+          state.reviewErrCount += 1;
+          state.reviewState = "error";
+          render(false);
+          showToast("Simulated upstream timeout persisted (attempt #" + state.reviewErrCount + ").");
+        } else {
+          if (mode === "attach-routine") state.routineId = "ul_4d";
+          state.reviewState = "normal";
+          render(false);
+          showToast("Synthetic 28-day comparison restored.");
+        }
+      }, 680);
+      return;
+    }
+
+    if (action === "set-match-filter") {
+      state.matchFilter = target.getAttribute("data-filter");
+      render(true);
+      return;
+    }
+
+    if (action === "toggle-review-row") {
+      const id = target.getAttribute("data-item-id");
+      state.expandedRows[id] = !state.expandedRows[id];
+      render(true);
+      return;
+    }
+
+    if (action === "jump-proposal") {
+      const itemId = target.getAttribute("data-item-id");
+      state.tab = "next";
+      render(false);
+      const card = document.getElementById("prop-" + itemId);
+      if (card) card.scrollIntoView({ behavior: state.settings.reduceMotion ? "auto" : "smooth", block: "center" });
+      return;
+    }
+
+    if (action === "toggle-force-insufficient") {
+      state.forceInsufficientGate = !state.forceInsufficientGate;
+      render(true);
+      showToast(state.forceInsufficientGate ? "Simulating insufficient evidence gate." : "Gate restored to automatic evaluation.");
+      return;
+    }
+
+    if (action === "toggle-writeback-unavail") {
+      const prev = state.writeBackUnavailable;
+      state.writeBackUnavailable = !prev;
+      render(true);
+      showToast(
+        state.writeBackUnavailable ? "Read-only mode enabled (write-back unavailable)." : "Simulated write-back mode re-enabled.",
+        function() {
+          state.writeBackUnavailable = prev;
+          render(false);
+        }
+      );
+      return;
+    }
+
+    if (action === "proposal-decision") {
+      const pid = target.getAttribute("data-prop-id");
+      const nextDec = target.getAttribute("data-decision");
+      const prevDec = state.decisions[pid] || "pending";
+      const prevFlow = state.writeFlow;
+      state.decisions[pid] = nextDec;
+      if (state.writeFlow === "verified" || state.writeFlow === "reverted") {
+        state.writeFlow = "idle";
+      }
+      render(true);
+      const label = nextDec === "accepted" ? "Proposal accepted" : (nextDec === "rejected" ? "Proposal rejected" : "Proposal restored to pending");
+      showToast(label + " (DEMO — local only).", function() {
+        state.decisions[pid] = prevDec;
+        state.writeFlow = prevFlow;
+        render(false);
+      });
+      return;
+    }
+
+    if (action === "bulk-proposals") {
+      const bulk = target.getAttribute("data-bulk");
+      const r = getRoutine();
+      const snap = Object.assign({}, state.decisions);
+      const targetVal = bulk === "accept-all" ? "accepted" : "pending";
+      r.proposals.forEach(function(p) { state.decisions[p.id] = targetVal; });
+      state.writeFlow = "idle";
+      render(false);
+      showToast(bulk === "accept-all" ? "All proposals marked Accepted (DEMO)." : "All proposals restored to Pending.", function() {
+        state.decisions = snap;
+        render(false);
+      });
+      return;
+    }
+
+    if (action === "run-writeback") {
+      clearTimers();
+      state.writeFlow = "approving";
+      render(true);
+      const vp = document.getElementById("verify-panel");
+      if (vp) vp.scrollIntoView({ behavior: state.settings.reduceMotion ? "auto" : "smooth", block: "nearest" });
+      schedule(function() {
+        state.writeFlow = "writing";
+        render(false);
+        schedule(function() {
+          state.writeFlow = "verifying";
+          render(false);
+          schedule(function() {
+            state.writeFlow = "verified";
+            render(false);
+            showToast("DEMO: Simulated read-back verified (no real write).", function() {
+              state.writeFlow = "idle";
+              render(false);
+            });
+          }, 620);
+        }, 620);
+      }, 550);
+      return;
+    }
+
+    if (action === "undo-writeback") {
+      clearTimers();
+      state.writeFlow = "reverting";
+      render(true);
+      schedule(function() {
+        state.writeFlow = "reverted";
+        render(false);
+        showToast("Simulated write-back reverted to baseline.");
+      }, 600);
+      return;
+    }
+
+    if (action === "copy-summary") {
+      const txt = buildSummaryText();
+      state.copiedText = txt;
+      state.showCopyBox = true;
+      render(true);
+      const box = document.getElementById("copy-preview-box");
+      if (box) box.scrollIntoView({ behavior: state.settings.reduceMotion ? "auto" : "smooth", block: "nearest" });
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(txt).then(function() {
+          showToast("Summary copied to clipboard (DEMO text).");
+        }).catch(function() {
+          showToast("Summary generated below — select text to copy.");
+        });
+      } else {
+        showToast("Summary generated below — select text to copy.");
+      }
+      return;
+    }
+
+    if (action === "set-units") {
+      const prev = state.settings.units;
+      const next = target.getAttribute("data-units");
+      if (next && prev !== next) {
+        state.settings.units = next;
+        if (state.showCopyBox) state.copiedText = buildSummaryText();
+        render(true);
+        showToast("Display units changed to " + next + ".", function() {
+          state.settings.units = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "set-week-start") {
+      const prev = state.settings.weekStart;
+      const next = target.getAttribute("data-week-start");
+      if (next && prev !== next) {
+        state.settings.weekStart = next;
+        render(true);
+        showToast("Week start set to " + (next === "mon" ? "Monday" : "Sunday") + ".", function() {
+          state.settings.weekStart = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "toggle-reduce-motion") {
+      const prev = state.settings.reduceMotion;
+      state.settings.reduceMotion = !prev;
+      render(true);
+      showToast("Reduce motion " + (state.settings.reduceMotion ? "enabled" : "disabled") + ".", function() {
+        state.settings.reduceMotion = prev;
+        render(false);
+      });
+      return;
+    }
+
+    if (action === "toggle-about") {
+      const k = target.getAttribute("data-about");
+      if (k) {
+        state.aboutOpen[k] = !state.aboutOpen[k];
+        render(true);
+      }
+      return;
+    }
+
+    if (action === "reset-demo-data") {
+      const prevSnap = JSON.parse(JSON.stringify(state));
+      clearTimers();
+      state = createDefaultState();
+      state.tab = "settings";
+      render(true);
+      showToast("Synthetic demo data & state reset to defaults.", function() {
+        state = prevSnap;
+        render(false);
+      });
+      return;
+    }
+
+    if (action === "toast-undo") {
+      const fn = currentUndo;
+      currentUndo = null;
+      document.getElementById("toast-root").innerHTML = "";
+      if (fn) fn();
+      return;
+    }
+
+    if (action === "toast-dismiss") {
+      currentUndo = null;
+      document.getElementById("toast-root").innerHTML = "";
+      return;
+    }
+  });
+
+  document.addEventListener("change", function(e) {
+    const target = e.target.closest("[data-action]");
+    if (!target) return;
+    const action = target.getAttribute("data-action");
+
+    if (action === "select-routine") {
+      const prev = state.routineId;
+      const next = target.value;
+      if (ROUTINES[next] && prev !== next) {
+        state.routineId = next;
+        state.matchFilter = "all";
+        state.writeFlow = "idle";
+        state.showCopyBox = false;
+        render(true);
+        showToast("Routine switched to " + ROUTINES[next].name + ".", function() {
+          state.routineId = prev;
+          render(false);
+        });
+      }
+      return;
+    }
+
+    if (action === "set-evidence-level") {
+      const prev = state.settings.evidenceLevel;
+      const next = target.value;
+      state.settings.evidenceLevel = next;
+      render(true);
+      showToast("Evidence detail set to " + next + ".", function() {
+        state.settings.evidenceLevel = prev;
+        render(false);
+      });
+    }
+  });
+
+  document.addEventListener("keydown", function(e) {
+    if (!modalSessionId) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if (e.key === "Tab") {
+      const dlg = document.getElementById("modal-dialog");
+      if (!dlg) return;
+      const focusables = dlg.querySelectorAll('button:not([disabled]), [href], select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  window.__hevyLabsSetDemoTrack = function() {
+    document.body.classList.remove('connection-checking');
+    state.accountStatus = "demo";
+    render(false);
+  };
+  document.body.classList.add('connection-checking');
+  render(false);
+})();
+</script>
+<script>
+(function () {
+  var banner = document.createElement('aside');
+  banner.className = 'connection-banner';
+  banner.setAttribute('role', 'status');
+  banner.setAttribute('aria-live', 'polite');
+  banner.innerHTML = '<div class="connection-banner-heading"><strong class="connection-banner-title" data-title></strong><button type="button" class="connection-banner-toggle" aria-expanded="true">Hide</button></div><div class="connection-banner-content" data-content><div data-detail></div><div data-summary></div></div>';
+  document.querySelector('.top-chrome').appendChild(banner);
+  var title = banner.querySelector('[data-title]');
+  var detail = banner.querySelector('[data-detail]');
+  var summary = banner.querySelector('[data-summary]');
+  var content = banner.querySelector('[data-content]');
+  var toggle = banner.querySelector('.connection-banner-toggle');
+  title.textContent = 'Checking connection';
+  detail.textContent = 'Checking your Hevy connection…';
+  toggle.addEventListener('click', function (event) {
+    event.stopPropagation();
+    var expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    toggle.textContent = expanded ? 'Show' : 'Hide';
+    content.hidden = expanded;
+  });
+  function showDemo() {
+    if (window.__hevyLabsSetDemoTrack) window.__hevyLabsSetDemoTrack();
+    title.textContent = 'DEMO · SYNTHETIC DATA';
+    detail.textContent = 'This prototype shows synthetic workout and progression examples. Demo writes are simulated and do not update Hevy.';
+    var link = document.createElement('a');
+    link.href = '/auth/hevy/start';
+    link.textContent = 'Connect Hevy for a real review';
+    summary.replaceChildren(link);
+  }
+  function showUnavailable(message) {
+    if (window.__hevyLabsSetDemoTrack) window.__hevyLabsSetDemoTrack();
+    title.textContent = 'DEMO · SYNTHETIC DATA';
+    detail.textContent = 'Could not load the connected Hevy review. ' + message;
+    var link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'Retry review';
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      window.location.reload();
+    });
+    summary.replaceChildren(link);
+  }
+  window.__hevyLabsShowUnavailable = showUnavailable;
+  fetch('/api/session').then(function (response) {
+    if (!response.ok) throw new Error('Could not check the Hevy connection.');
+    return response.json();
+  }).then(function (session) {
+    if (!session.connected) { showDemo(); return; }
+    title.textContent = 'REAL HEVY DATA · 28-DAY REVIEW';
+    detail.textContent = 'Loading review from your connected Hevy account…';
+    return fetch('/api/review?windowDays=28').then(function (response) {
+      if (!response.ok) throw new Error('Could not load the real Hevy review.');
+      return response.json();
+    }).then(function (review) {
+      detail.textContent = 'Read state: ' + review.readState;
+      var counts = review.matchingSummary || {};
+      summary.textContent = 'Matching summary — confirmed: ' + (counts.confirmed ?? 0) +
+        ', estimated: ' + (counts.estimated ?? 0) + ', ambiguous: ' + (counts.ambiguous ?? 0) +
+        ', unmatched: ' + (counts.unmatched ?? 0) + '.';
+    });
+  }).catch(function (error) {
+    showUnavailable(error.message || 'Could not load the real Hevy review.');
+  });
+})();
+</script>
+<style>
+  body.connection-checking #app,body.connection-checking #sticky-writebar{display:none}
+  .real-panel{display:flex;flex-direction:column;gap:16px;min-width:0}
+  body.real-track [data-track-badge]{background:var(--status-green-bg);color:var(--status-green)}
+  body.real-track [data-track-badge] svg{display:none}
+  body.real-track .segmented{display:none}
+  .real-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .real-kv{background:var(--bg-secondary);border-radius:var(--radius-btn);padding:10px;min-width:0}
+  .real-kv strong{display:block;font-size:17px;overflow-wrap:anywhere}
+  .real-kv span{font-size:11px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.03em}
+  .real-list{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+  .real-list li{padding:10px 12px;border-radius:var(--radius-btn);background:var(--bg-secondary);overflow-wrap:anywhere}
+  .real-proposal{display:flex;flex-direction:column;gap:10px}
+  .real-proposal-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .real-proposal-actions button{flex:1;min-width:120px}
+  .real-error{color:var(--status-error);background:var(--status-error-bg);border:1px solid var(--status-error);padding:10px;border-radius:var(--radius-btn)}
+  .real-muted{color:var(--text-secondary)}
+  @media(max-width:390px){.real-proposal-actions button{min-width:0}}
+</style>
+<script>
+(function(){
+  'use strict';
+  var real={active:false,csrf:'',session:null,review:null,decisions:{},busy:false,message:'',tab:'overview',applyId:'',applyStatus:''};
+  var app=document.getElementById('app'),bar=document.getElementById('sticky-writebar');
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='"'?'&quot;':'&#39;';});}
+  function val(v,f){return v==null||v===''?f:v;}
+  function setBanner(review,loading){var b=document.querySelector('.connection-banner');if(!b)return;var t=b.querySelector('[data-title]'),d=b.querySelector('[data-detail]'),s=b.querySelector('[data-summary]');if(t)t.textContent='REAL HEVY DATA · 28-DAY REVIEW';if(d)d.textContent=loading?'Loading review from your connected Hevy account…':'Read state: '+String(review&&review.readState||'unknown');if(s){var c=review&&review.matchingSummary||{};s.textContent='Matching summary — confirmed: '+(c.confirmed??0)+', estimated: '+(c.estimated??0)+', ambiguous: '+(c.ambiguous??0)+', unmatched: '+(c.unmatched??0)+'.';}}
+  function metricHtml(name,m){m=m||{};var value=m.value==null?'Abstained / not enough data':String(m.value);return '<li><strong>'+esc(name)+'</strong><div>'+esc(value)+'</div><small class=real-muted>Rule: '+esc(m.rule||'Unavailable')+'</small><br><small class=real-muted>Limitations: '+esc(Array.isArray(m.limitations)?m.limitations.join(' '):val(m.limitations,'Unavailable'))+'</small></li>';}
+  function renderReal(){
+    if(!real.active)return;
+    document.body.classList.add('real-track');
+    var badge=document.querySelector('[data-track-badge] span');if(badge)badge.textContent='Real Hevy data';
+    var badgeRoot=document.querySelector('[data-track-badge]');if(badgeRoot)badgeRoot.title='Reviewing data from your connected Hevy account';
+    document.querySelectorAll('#bottom-nav .nav-btn').forEach(function(btn){var current=btn.getAttribute('data-tab')===real.tab;if(current)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');btn.classList.toggle('active',current);});
+    var nextBadge=document.getElementById('nav-next-badge');if(nextBadge){nextBadge.hidden=true;nextBadge.textContent='';}
+    if(bar){bar.hidden=true;bar.innerHTML='';}app.classList.remove('has-sticky-bar');
+    var r=real.review||{},c=r.matchingSummary||{},selected=r.selectedRoutine||null,routines=Array.isArray(r.routines)?r.routines:[],matches=Array.isArray(r.matches)?r.matches:[],proposals=Array.isArray(r.proposals)?r.proposals:[],cov=r.coverage||{};
+    var html='<div class=real-panel><div class=screen-header><h1 class=screen-title>'+({overview:'Overview',review:'Review',next:'Next Block',settings:'Settings'}[real.tab]||'Overview')+'</h1><p class=screen-subtitle>Connected'+(real.session&&real.session.username?' as '+esc(real.session.username):'')+'</p></div>';
+    if(real.message)html+='<div class=real-error role=alert>'+esc(real.message)+'</div>';
+    if(real.tab==='overview'){
+      html+='<section class=card><div class=section-head><h2 class=section-title>Hevy connection</h2><span class="status-badge tone-green">REAL</span></div><p class=detail-text>Connected'+(real.session&&real.session.username?' as '+esc(real.session.username):'')+'</p></section>';
+      html+='<section class=card><h2 class=section-title>Coverage</h2><div class=real-grid>'+['workouts','routines'].map(function(k){var x=cov[k]||{};return '<div class=real-kv><strong>'+esc(val(x.items,0))+'</strong><span>'+esc(k)+' items · '+esc(val(x.pages,0))+' pages'+(x.truncated?' · truncated':'')+'</span></div>';}).join('')+'</div></section>';
+      html+='<section class=card><h2 class=section-title>Matching summary</h2><div class=real-grid>'+[['Confirmed',c.confirmed],['Estimated',c.estimated],['Ambiguous',c.ambiguous],['Unmatched',c.unmatched]].map(function(x){return '<div class=real-kv><strong>'+esc(val(x[1],0))+'</strong><span>'+esc(x[0])+'</span></div>';}).join('')+'</div></section>';
+    }else if(real.tab==='review'){
+      html+='<section class=card><div class=section-head><h2 class=section-title>Selected routine</h2><span class="status-badge tone-green">REAL</span></div>';
+      if(routines.length){html+='<label class=sr-only for=real-routine-select>Routine</label><select id=real-routine-select class=native-select data-real-action=select-routine'+(real.busy?' disabled':'')+'>';routines.forEach(function(x){html+='<option value="'+esc(x.id)+'"'+(selected&&String(selected.id)===String(x.id)?' selected':'')+'>'+esc(x.title||x.id)+'</option>';});html+='</select>';}
+      html+='<p class=detail-text>'+esc(selected?selected.title:'No routine selected')+'</p><p class=detail-text>Read state: <strong>'+esc(r.readState||'unknown')+'</strong></p></section>';
+      html+='<section class=card><h2 class=section-title>Matching details</h2>'+(matches.length?'<ul class=real-list>'+matches.map(function(m){return '<li><strong>'+esc(m.status||'Unknown')+'</strong> · '+esc(m.reason||'No reason')+(m.workoutId?' <span class=real-muted>('+esc(m.workoutId)+')</span>':'')+'</li>';}).join('')+'</ul>':'<p class=real-muted>No match details returned.</p>')+'</section>';
+      html+='<section class=card><h2 class=section-title>Metrics</h2><ul class=real-list>'+metricHtml('Execution coverage',r.metrics&&r.metrics.executionCoverage)+metricHtml('Set completion',r.metrics&&r.metrics.setCompletion)+metricHtml('Comparable volume trend',r.metrics&&r.metrics.comparableVolumeTrend)+metricHtml('Recorded progress',r.metrics&&r.metrics.recordedProgress)+'</ul></section>';
+    }else if(real.tab==='next'){
+      html+='<section class=card><div class=section-head><h2 class=section-title>Real proposals</h2><span class=section-sub>'+esc(proposals.length)+' available</span></div>';
+      if(!proposals.length)html+='<p class=real-muted>No write proposal is available for this read state.</p>';
+      proposals.forEach(function(p,i){var writable=!!(p&&p.id&&p.routineId&&p.baselineHash&&p.change),dec=real.decisions[p.id]||'pending';html+='<article class="real-proposal well-secondary"><strong>'+esc(p.exerciseTitle||p.exercise||('Proposal '+(i+1)))+'</strong><div>'+esc(Array.isArray(p.diff)?p.diff.join(' · '):val(p.diff,'No diff supplied'))+'</div>'+(p.evidence?'<small class=real-muted>Evidence: '+esc(p.evidence.sessions)+' sessions · '+esc(p.evidence.spanDays)+' days · '+esc(p.evidence.verdict)+'</small>':'')+'<div class=real-proposal-actions><button type=button class="btn-secondary" data-real-action=decision data-id="'+esc(p.id)+'" data-decision=accepted'+(!writable||real.busy?' disabled':'')+'>'+((dec==='accepted')?'✓ ':'')+'Accept</button><button type=button class="btn-secondary" data-real-action=decision data-id="'+esc(p.id)+'" data-decision=rejected'+(!writable||real.busy?' disabled':'')+'>'+((dec==='rejected')?'✓ ':'')+'Reject</button></div>'+(!writable?'<small class=real-muted>Preview only: missing write fields.</small>':'')+'</article>';});
+      var accepted=proposals.filter(function(p){return real.decisions[p.id]==='accepted'&&p.routineId&&p.baselineHash&&p.change;});if(accepted.length&&!real.applyId)html+='<div class=btn-row><button type=button class=btn-primary data-real-action=apply '+(real.busy?' disabled':'')+'>Approve &amp; Write-Back ('+accepted.length+')</button></div>';if(real.applyId)html+='<div class=callout-box callout-green>Apply '+esc(real.applyStatus||'verified')+' · '+esc(real.applyId)+'<div class=btn-row><button type=button class=btn-secondary data-real-action=undo '+(real.busy?' disabled':'')+'>Undo</button></div></div>';html+='</section>';
+    }else{
+      html+='<section class=card><div class=section-head><h2 class=section-title>Hevy connection</h2><span class="status-badge tone-green">REAL</span></div><p class=detail-text>Connected'+(real.session&&real.session.username?' as '+esc(real.session.username):'')+'</p><p class=detail-text>Read state: <strong>'+esc(r.readState||'unknown')+'</strong></p></section><section class=card><div class=btn-row><button type=button class=btn-secondary data-real-action=disconnect '+(real.busy?' disabled':'')+'>Disconnect Hevy</button></div></section>';
+    }
+    html+='</div>';app.innerHTML=html;
+  }
+  async function jsonPost(url,body){var headers={'content-type':'application/json','x-csrf-token':real.csrf||''};var res=await fetch(url,{method:'POST',headers:headers,body:JSON.stringify(body||{})}),data=null;try{data=await res.json();}catch(e){}if(!res.ok){var err=new Error(data&&data.error||'Request failed ('+res.status+')');err.status=res.status;throw err;}return data||{};}
+  async function loadReview(routineId){real.message='';renderReal();var q='?windowDays=28'+(routineId?'&routineId='+encodeURIComponent(routineId):''),res=await fetch('/api/review'+q),data=null;try{data=await res.json();}catch(e){}if(!res.ok)throw new Error(data&&data.error||'Could not load the real Hevy review.');real.review=data;setBanner(data,false);renderReal();}
+  async function boot(session){document.body.classList.remove('connection-checking');real.active=true;real.session=session||{};real.csrf=session&&session.csrf||'';setBanner(null,true);renderReal();try{await loadReview('');}catch(e){var message=e.message||'Could not load the real Hevy review.';real.review=null;real.decisions={};real.active=false;document.body.classList.remove('connection-checking','real-track');if(window.__hevyLabsSetDemoTrack)window.__hevyLabsSetDemoTrack();if(window.__hevyLabsShowUnavailable)window.__hevyLabsShowUnavailable(message);}}
+  document.addEventListener('click',function(e){if(!real.active||!e.target.closest('#app,#bottom-nav'))return;var nav=e.target.closest('.nav-btn');if(nav){e.preventDefault();e.stopPropagation();real.tab=nav.getAttribute('data-tab')||'overview';renderReal();return;}var el=e.target.closest('[data-real-action]');if(!el)return;e.preventDefault();e.stopPropagation();var action=el.getAttribute('data-real-action');if(action==='decision'){real.decisions[el.getAttribute('data-id')]=el.getAttribute('data-decision');renderReal();return;}if(action==='apply'){(async function(){real.busy=true;real.message='';renderReal();try{var accepted=(real.review.proposals||[]).filter(function(p){return real.decisions[p.id]==='accepted'&&p.routineId&&p.baselineHash&&p.change;}),items=accepted.map(function(p){return{id:p.id,change:p.change};}),out=await jsonPost('/api/apply-batch',{routineId:(real.review.selectedRoutine&&real.review.selectedRoutine.id)||accepted[0].routineId,baselineHash:accepted[0].baselineHash,items:items});real.applyId=out.applyId||'';real.applyStatus=out.status||'verified';real.message='Write-back verified.';}catch(err){real.message=err.status===409?'Routine changed. Please re-review before applying.':err.status===422?'No valid proposal could be applied.':err.status===502?'Write unconfirmed. Re-read before retrying.':err.message||'Write-back failed.';}finally{real.busy=false;renderReal();}})();return;}if(action==='undo'){(async function(){real.busy=true;renderReal();try{await jsonPost('/api/undo',{applyId:real.applyId});real.message='Undo verified.';real.applyId='';real.applyStatus='';}catch(err){real.message=err.status===409?'Routine changed since write; undo was blocked.':err.status===502?'Undo unconfirmed. Re-read before retrying.':err.message||'Undo failed.';}finally{real.busy=false;renderReal();}})();return;}if(action==='disconnect'){(async function(){real.busy=true;renderReal();try{await jsonPost('/auth/hevy/disconnect',{});var url=new URL(window.location.href);url.searchParams.delete('connected');window.history.replaceState(window.history.state,'',url.pathname+url.search+url.hash);window.location.reload();}catch(err){real.message=err.message||'Disconnect failed.';real.busy=false;renderReal();}})();}},true);
+  document.addEventListener('change',function(e){if(!real.active)return;var el=e.target.closest('[data-real-action=select-routine]');if(!el)return;e.preventDefault();e.stopPropagation();real.decisions={};loadReview(el.value).catch(function(err){real.message=err.message||'Could not load selected routine.';renderReal();});},true);
+  fetch('/api/session').then(function(r){if(!r.ok)throw new Error('Could not check the Hevy connection.');return r.json();}).then(function(s){if(s.connected)return boot(s);}).catch(function(error){window.__hevyLabsShowUnavailable(error.message||'Could not check the Hevy connection.');});
+})();
+</script>
+</body>
+</html>
