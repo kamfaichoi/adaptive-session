@@ -27,7 +27,7 @@ The app has two clearly separated tracks:
 
 Review covers a 28-day window for a selected routine. It lists workout matching states—**Confirmed**, **Estimated**, **Ambiguous**, and **Unmatched**—with the basis for each match. Only Confirmed matches contribute to metrics; Estimated and Ambiguous matches require confirmation. Coverage reports the number of workout and routine records read, page counts, and whether collection limits truncated the results.
 
-Review shows execution coverage, set completion, comparable volume trend, and recorded progress with each metric's rule and limitations. Execution coverage means confirmed selected-routine workouts divided by valid-date workouts in the window; it is not calendar adherence. Recorded progress currently abstains because mixed exercise records are not safely comparable. Other values can also be unavailable when there is not enough evidence.
+Review shows Selected Routine Match Share, set completion, comparable volume trend, and recorded progress with each metric's rule and limitations. Selected Routine Match Share means confirmed selected-routine workouts divided by valid-date workouts in the window; it is not calendar adherence. Recorded progress currently abstains because mixed exercise records are not safely comparable. Other values can also be unavailable when there is not enough evidence.
 
 ### B. Next Block: review and apply proposals
 
