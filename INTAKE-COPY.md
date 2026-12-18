@@ -56,9 +56,10 @@ Adaptive Session is an independent third-party tool, not an official Hevy produc
 
 ## Privacy and support links
 
-- Privacy policy: TODO — pending publish approval.
-- Support page: TODO — pending publish approval.
-- Public repository: TODO — pending publication; repository URL to be added.
+- Privacy policy: https://kamfaichoi.github.io/adaptive-session/privacy.html
+- Support page: https://kamfaichoi.github.io/adaptive-session/support.html
+- Public repository: https://github.com/kamfaichoi/adaptive-session
+- Support email: caijinhui.code@gmail.com
 
 ## Known limitations
 

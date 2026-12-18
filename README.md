@@ -5,6 +5,8 @@ Adaptive Session is an independent third-party Hevy companion with two paths: a 
 **Live app:** https://20.2.82.193.sslip.io/app  
 **Category:** Best Insight
 
+**Packaging note:** This README is copied into the source submission package and the GitHub staging directory. The source workspace keeps runtime files under `oauth-backend/` and publication files under `submission/`; `repo-staging/` flattens those same files at its root for the separate GitHub push. Run the commands below from the directory containing `server.js`.
+
 ## Product
 
 **Review** compares a selected routine with recorded workouts over 28 days. It reports Confirmed, Estimated, Ambiguous, and Unmatched workout states, page/item coverage and truncation, and metrics with their rules and limitations. Only Confirmed matches contribute to metrics. Recorded progress abstains while mixed exercise records are not safely comparable; metrics may also be unavailable when evidence is insufficient.
@@ -64,7 +66,7 @@ node test-setup.js
 
 ## Privacy and publication
 
-The privacy page describes OAuth data access, server-side token storage, apply/undo records, and disconnect behavior. Privacy URL: TODO — pending publish approval. Support URL: TODO — pending publish approval. Public repository URL: TODO — pending publication. Support email: caijinhui.code@gmail.com.
+The privacy page describes OAuth data access, server-side token storage, apply/undo records, and disconnect behavior. Privacy URL: https://kamfaichoi.github.io/adaptive-session/privacy.html Support URL: https://kamfaichoi.github.io/adaptive-session/support.html Public repository URL: https://github.com/kamfaichoi/adaptive-session Support email: caijinhui.code@gmail.com.
 
 ## Synthetic seed disclosure
 
