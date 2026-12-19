@@ -13,7 +13,7 @@
 </head>
 <body>
 <h1>Adaptive Session — Privacy Policy</h1>
-<p class="muted">Last updated: 17 December 2026</p>
+<p class="muted">Last updated: 18 December 2026</p>
 
 <p>Adaptive Session is an independent third-party companion for reviewing a selected Hevy routine against recorded workouts over 28 days and considering per-item Next Block proposals. It is not affiliated with or endorsed by Hevy and uses no Hevy logo or assets.</p>
 
@@ -22,8 +22,8 @@
 
 <h2>Data accessed from Hevy</h2>
 <p>The OAuth application is configured for read-workout, modify-workout, read-routine, modify-routine, read-exercise, and read-profile scopes. The production Review reads workouts and routines through the server. The app can also read exercise templates/history and basic profile information such as your username.</p>
-<p>Review uses this data to show workout matching states, collection coverage, and metrics with their rules and limitations. Only Confirmed matches contribute to metrics. Recorded progress currently abstains because mixed exercise records are not safely comparable.</p>
-<p>Next Block writes only after explicit approval. You can accept or reject proposed items; the approved batch contains accepted valid items. The server checks the current routine baseline and allowed change bounds, then reads the routine back to verify the write. Undo restores the saved baseline when the routine has not changed since apply and verifies the restoration. Normal product use does not create or delete workouts.</p>
+<p>Review uses this data to show workout matching states, collection coverage, and metrics with their rules and limitations. Matching-summary counts cover all workout records read; Selected Routine Match Share uses valid-date workouts in the review window. Only Confirmed matches contribute to metrics. Set completion counts recorded sets for matching exercise-template IDs, capped at planned sets per exercise. Recorded progress currently abstains because mixed exercise records are not safely comparable.</p>
+<p>Next Block writes only after explicit approval. You can accept or reject proposed items; the approved batch contains accepted valid items. Server validation can reject individual items while applying other valid items, and the app reports each result. All valid accepted items are written together in a single routine PUT; a partial batch means some accepted items were excluded by validation before that one PUT, not that some items were written and others failed mid-write. The server checks the current routine baseline and allowed change bounds, then reads the routine back to verify the write. An unconfirmed write outcome blocks retry until you refresh the review. <strong>Undo limitation: undo only works if the routine is unchanged since apply — any later edit to the routine in Hevy blocks undo.</strong> When available, undo restores the saved baseline and verifies the restoration. Normal product use does not create or delete workouts.</p>
 
 <h2>What is stored</h2>
 <ul>
@@ -33,10 +33,10 @@
   <li><strong>Apply/undo records:</strong> the routine snapshot, routine and account identifiers, outcome status, and verification metadata needed for apply and undo.</li>
   <li><strong>Operational logs:</strong> event names, timestamps, statuses, counts, and limited identifiers. The application audit log does not log OAuth tokens, authorization codes, secrets, or workout payloads.</li>
 </ul>
-<p>Workout and routine content is fetched when needed for the review; routine snapshots are retained for apply/undo. The app does not sell this data, use advertising or analytics trackers, or use Hevy data to train AI models.</p>
+<p>Workout and routine content is fetched when needed for the review; routine snapshots and apply/undo records remain in server storage until removed and currently have no automatic expiry. Disconnect removes account-linked apply/undo records and sessions along with the stored tokens. The app does not sell this data, use advertising or analytics trackers, or use Hevy data to train AI models.</p>
 
 <h2>Disconnecting</h2>
-<p>In the connected app, open Settings and choose <strong>Disconnect Hevy</strong>. This deletes the stored account/token record and the current server session and clears the session cookie. Disconnect does not remove existing apply/undo records or reverse changes already written to Hevy. For help with remaining records, use the <a href="support.html">support page</a>.</p>
+<p>In the connected app, open Settings and choose <strong>Disconnect Hevy</strong>. This deletes the stored account/token record, all sessions and apply/undo records for that Hevy account, and clears the current session cookie. Disconnect does not reverse changes already written to Hevy.</p>
 
 <h2>Security</h2>
 <p>The OAuth client secret and tokens remain on the server. Read proxy access is restricted to an endpoint allowlist. Routine writes are baseline-checked and bounded by server validation, with read-back verification and guarded undo. The production app is served over HTTPS.</p>

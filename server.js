@@ -191,19 +191,25 @@ function writableRoutine(routine) {
 const canonicalHash = obj => sha256(JSON.stringify(obj));
 // Server-enforced lever bounds (mirror P2 validateLeverBound; reps/weight only in v1).
 function validateChange(routine, change) {
+  if (!change || !Number.isInteger(change.exerciseIndex) || change.exerciseIndex < 0) return 'invalid exercise index';
   const ex = routine.exercises[change.exerciseIndex];
   if (!ex) return 'exercise not found';
   if (ex.exercise_template_id !== change.exerciseTemplateId) return 'exercise mismatch (routine changed?)';
   if (!['reps', 'weight_kg'].includes(change.field)) return 'unsupported field';
-  if (!Array.isArray(change.setIndexes) || !change.setIndexes.length) return 'no sets';
+  if (!Array.isArray(change.setIndexes) || !change.setIndexes.length ||
+      change.setIndexes.some(i => !Number.isInteger(i) || i < 0) ||
+      new Set(change.setIndexes).size !== change.setIndexes.length) return 'invalid set indexes';
   for (const i of change.setIndexes) {
     const s = ex.sets[i];
     if (!s || s.type !== 'normal') return 'only normal working sets may change';
     if (s[change.field] !== change.from) return 'current value differs from preview (regenerate)';
   }
   if (change.field === 'reps') {
-    if (!Number.isInteger(change.to) || Math.abs(change.to - change.from) !== 1) return 'reps step must be exactly 1';
+    if (!Number.isInteger(change.from) || !Number.isInteger(change.to) ||
+        Math.abs(change.to - change.from) !== 1) return 'reps step must be exactly 1';
   } else {
+    if (typeof change.from !== 'number' || !Number.isFinite(change.from) ||
+        typeof change.to !== 'number' || !Number.isFinite(change.to)) return 'weight values must be finite numbers';
     const d = Math.abs(change.to - change.from);
     if (!(d > 0) || !(change.from > 0) || !(change.to > change.from) || d > Math.min(2.5, change.from * 0.05) + 1e-9) return 'weight step exceeds min(2.5kg, 5%)';
   }
@@ -291,8 +297,25 @@ function buildReview(workouts, routines, opts = {}) {
   const allWindow = workouts.filter(w => { const t = reviewDate(w); return t != null && t >= start && t <= now; });
   const current = allWindow.filter(w => matchById.get(String(w.id ?? ''))?.status === 'Confirmed');
   const prior = workouts.filter(w => { const t = reviewDate(w); return t != null && t >= priorStart && t < start && matchById.get(String(w.id ?? ''))?.status === 'Confirmed'; });
-  const plannedSets = (routine?.exercises || []).reduce((n, e) => n + (e.sets || []).filter(s => !s.type || s.type === 'normal').length, 0);
-  const completedSets = current.reduce((n, w) => n + w.exercises.reduce((m, e) => m + (e.sets || []).filter(s => (!s.type || s.type === 'normal') && Number(s.reps) > 0).length, 0), 0);
+  const plannedByTemplate = new Map();
+  for (const exercise of routine?.exercises || []) {
+    const templateId = String(exercise.exercise_template_id || '');
+    if (!templateId) continue;
+    const count = (exercise.sets || []).filter(set => !set.type || set.type === 'normal').length;
+    plannedByTemplate.set(templateId, (plannedByTemplate.get(templateId) || 0) + count);
+  }
+  const plannedSets = [...plannedByTemplate.values()].reduce((n, count) => n + count, 0);
+  const completedSets = current.reduce((total, workout) => {
+    const performedByTemplate = new Map();
+    for (const exercise of workout.exercises || []) {
+      const templateId = String(exercise.exercise_template_id || '');
+      if (!plannedByTemplate.has(templateId)) continue;
+      const done = (exercise.sets || []).filter(set => (!set.type || set.type === 'normal') && Number(set.reps) > 0).length;
+      performedByTemplate.set(templateId, (performedByTemplate.get(templateId) || 0) + done);
+    }
+    return total + [...performedByTemplate].reduce((n, [templateId, count]) =>
+      n + Math.min(count, plannedByTemplate.get(templateId)), 0);
+  }, 0);
   const validCount = xs => xs.reduce((n, w) => n + w.exercises.reduce((m, e) => m + (e.sets || []).filter(s => (!s.type || s.type === 'normal') && Number(s.weight_kg) > 0 && Number(s.reps) > 0).length, 0), 0);
   const volume = xs => xs.reduce((n, w) => n + w.exercises.reduce((m, e) => m + (e.sets || []).reduce((q, s) => q + ((!s.type || s.type === 'normal') && Number(s.weight_kg) > 0 && Number(s.reps) > 0 ? Number(s.weight_kg) * Number(s.reps) : 0), 0), 0), 0);
   const currentN = validCount(current), priorN = validCount(prior);
@@ -328,7 +351,7 @@ function buildReview(workouts, routines, opts = {}) {
   }
   return { readState, sessionState: 'connected', routines: routineList, selectedRoutine: routine ? { id: String(routine.id), title: routine.title || '' } : null, window: { days, start: new Date(start).toISOString(), end: new Date(now).toISOString(), priorStart: new Date(priorStart).toISOString() }, coverage, matches, metrics: {
     executionCoverage: metric(current.length ? +((current.length / Math.max(current.length, allWindow.length)) * 100).toFixed(1) : null, { workouts: current.length, workoutsInWindow: allWindow.length }, 'Selected Routine Match Share: Confirmed selected-routine workouts divided by valid-date workouts in the current window, as percent.', [...limitations, 'This is a selected-routine match share, not calendar adherence or a measure of effort.']),
-    setCompletion: metric(current.length && plannedSets ? +Math.min(100, completedSets / (plannedSets * current.length) * 100).toFixed(1) : null, { completedSets, plannedSetsPerWorkout: plannedSets, workouts: current.length }, 'Normal working sets with recorded reps divided by planned normal sets across Confirmed workouts.', [...limitations, 'A recorded set is treated as completed; partial reps and effort are unavailable.']),
+    setCompletion: metric(current.length && plannedSets ? +((completedSets / (plannedSets * current.length)) * 100).toFixed(1) : null, { completedSets, plannedSetsPerWorkout: plannedSets, workouts: current.length }, 'Matched normal working sets with recorded reps, capped at planned sets per exercise template, divided by planned normal sets across Confirmed workouts.', [...limitations, 'Only matching exercise-template IDs count, and extra performed sets are excluded. A recorded set is treated as completed; partial reps and effort are unavailable.']),
     comparableVolumeTrend: metric(currentN && priorN ? +((volume(current) / currentN / (volume(prior) / priorN) - 1) * 100).toFixed(1) : null, { currentSets: currentN, priorSets: priorN }, 'Percent change in average recorded normal-set kg×reps versus the immediately preceding equal-length window.', [...limitations, 'Compares aggregate recorded kg×reps and does not normalize exercise variants or equipment.']),
     recordedProgress: metric(null, { recordedSets: currentN }, 'No progress estimate is emitted yet; value is reserved until comparable exercise-specific records are available.', [...limitations, 'Current implementation abstains because mixed exercise records are not safely comparable.'])
   }, matchingSummary: { confirmed: matches.filter(m => m.status === 'Confirmed').length, estimated: matches.filter(m => m.status === 'Estimated').length, ambiguous: matches.filter(m => m.status === 'Ambiguous').length, unmatched: matches.filter(m => m.status === 'Unmatched').length }, proposals };
@@ -935,7 +958,11 @@ const handler = async (req, res) => {
       const err = checkMutation(req, s);
       if (err) return send(res, 403, { error: err });
       store.users.delete(s.hevyUserId);
-      store.sessions.delete(sha256(s.sid)); persist();
+      for (const [key, session] of store.sessions)
+        if (session.hevyUserId === s.hevyUserId) store.sessions.delete(key);
+      for (const [key, apply] of store.applies)
+        if (apply.hevyUserId === s.hevyUserId) store.applies.delete(key);
+      persist();
       audit('disconnected', { user: sha256(s.hevyUserId).slice(0, 8) });
       return send(res, 200, { ok: true }, { 'set-cookie': cookie('sid', '', 0) });
     }
@@ -1075,7 +1102,7 @@ const handler = async (req, res) => {
       for (const item of items) {
         const invalid = item && item.change ? validateChange(payload, item.change) : 'bad item';
         if (invalid) {
-          results.push({ id: item?.id, status: 'validation_failed' });
+          results.push({ id: item?.id, status: 'validation_failed', reason: invalid });
           continue;
         }
         payload = applyChange(payload, item.change);
@@ -1108,7 +1135,7 @@ const handler = async (req, res) => {
       }
       for (const item of results) if (item.status === null) item.status = outcome;
       if (outcome === 'verified') {
-        audit('apply_batch_verified', { applyId, count: results.length });
+        audit('apply_batch_verified', { applyId, applied: results.filter(item => item.status === 'verified').length, rejected: results.filter(item => item.status === 'validation_failed').length });
         return send(res, 200, { ok: true, applyId, status: outcome, items: results });
       }
       if (outcome === 'failed-safe') {

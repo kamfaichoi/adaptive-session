@@ -40,7 +40,9 @@ page/item coverage and truncation for the data read, and each metric's rule
 and limitations. Metrics include Selected Routine Match Share, set completion,
 comparable volume trend, and recorded progress. Selected Routine Match Share measures
 confirmed selected-routine workouts divided by valid-date workouts in the
-window; it is not calendar adherence. Only
+window; it is not calendar adherence. Match-summary counts cover all workout
+records read. Set completion counts only matching exercise-template IDs and
+caps each exercise at its planned set count. Only
 Confirmed matches contribute to metrics; Estimated and Ambiguous matches
 need confirmation.</p>
 
@@ -54,9 +56,12 @@ unavailable. Next Block proposes no change when its evidence is insufficient.</p
 <h2>What is Next Block?</h2>
 <p>Next Block shows each proposed routine change as an individual diff with
 supporting evidence. You can accept or reject each item. Only accepted,
-valid items enter the apply batch. The app checks the routine baseline,
-reads the result back to verify it, and offers undo. A stale preview is
-rejected if the routine changed before apply.</p>
+valid items enter the apply batch. Server validation may reject an item while
+other valid items are applied; the result lists each item's outcome and any
+validation reason. The app checks the routine baseline, reads the result back
+to verify it, and offers undo for verified changes. A stale preview is
+rejected if the routine changed before apply. If a write outcome is
+unconfirmed, refresh Review before trying again.</p>
 
 <h2>What exactly will it change in my routine?</h2>
 <p>Changes are bounded to normal working sets: a one-rep adjustment or a
@@ -66,9 +71,15 @@ when you approve the batch. Nothing is written without your explicit
 approval.</p>
 
 <h2>Can I undo a change?</h2>
-<p>After a verified apply, undo restores the saved routine and verifies the
-result by reading it back from Hevy. Undo is blocked if the routine changed
-after apply, so the app will not overwrite a newer routine state.</p>
+<p><strong>Undo limitation: undo only works if the routine is unchanged
+since apply — any later edit to the routine in Hevy blocks undo.</strong>
+After a verified apply, undo restores the saved routine and verifies the
+result by reading it back from Hevy, so the app will not overwrite a newer
+routine state.</p>
+<p>All valid accepted items are written together in a single routine PUT;
+a partial batch means some accepted items were excluded by server validation
+before that one PUT, not that some items were written and others failed
+mid-write.</p>
 
 <h2>It rejected my approval as “stale”. Why?</h2>
 <p>The routine changed in Hevy between the preview and your approval. The
@@ -78,7 +89,9 @@ Refresh to get a fresh diagnosis and preview.</p>
 <h2>Does it create or delete workouts?</h2>
 <p>Normal use does not create or delete workouts. It reads workout history
 and, after your approval, updates the selected routine. Apply and undo
-records are retained to verify and support routine changes.</p>
+records remain in server storage until removed and currently have no
+automatic expiry. Disconnect removes account-linked apply/undo records and
+sessions along with the stored tokens.</p>
 
 <h2>What is the synthetic demo?</h2>
 <p>The clearly labelled DEMO uses synthetic data. Approvals, batch apply,
@@ -87,9 +100,9 @@ change account data. The separate Real path uses data from your Hevy OAuth
 connection. The two paths are labelled separately.</p>
 
 <h2>How do I disconnect?</h2>
-<p>Disconnect deletes the stored account/token record and current server
-session and clears the session cookie. It does not remove apply/undo records
-or reverse changes already written to Hevy. See the
+<p>Disconnect deletes the stored account/token record, all sessions and
+apply/undo records for that Hevy account, and clears the current session
+cookie. It does not reverse changes already written to Hevy. See the
 <a href="privacy.html">privacy policy</a> for details.</p>
 
 <h2>Reporting a problem</h2>
