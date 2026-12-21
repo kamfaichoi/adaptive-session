@@ -282,6 +282,95 @@ function matchWorkoutsToRoutine(workouts, routine) {
 }
 function metric(value, sample, rule, limitations) { return { value, sample, rule, limitations }; }
 function reviewDate(w) { const t = Date.parse(w.start_time || w.created_at || w.updated_at || ''); return Number.isFinite(t) ? t : null; }
+// Read-only next-session evidence for accounts with no usable routine.
+// Never infers a routine and never writes. Same abstention discipline as
+// the routine review: insufficient comparable evidence => no decision.
+function nextSessionEvidence(workouts, opts = {}) {
+  const now = Number.isFinite(Number(opts.now)) ? Number(opts.now) : Date.now();
+  const truncated = !!opts.truncated;
+  const byTpl = new Map();
+  for (const w of workouts || []) {
+    const t = reviewDate(w);
+    if (t == null || t > now) continue;
+    const perWorkout = new Map();
+    for (const ex of w.exercises || []) {
+      const tpl = String(ex.exercise_template_id || '');
+      if (!tpl) continue;
+      let best = null, normalSets = 0;
+      for (const set of ex.sets || []) {
+        if (set.type && set.type !== 'normal') continue;
+        const weight = Number(set.weight_kg), reps = Number(set.reps);
+        if (!(weight > 0) || !(reps > 0)) continue;
+        normalSets++;
+        const est = epley(weight, reps);
+        if (!best || est > best.e1rm) best = { e1rm: est, weightKg: weight, reps };
+      }
+      if (!best) continue;
+      const prev = perWorkout.get(tpl);
+      if (!prev || best.e1rm > prev.best.e1rm) {
+        perWorkout.set(tpl, { title: ex.title || tpl, best, normalSets: (prev?.normalSets || 0) + normalSets });
+      } else prev.normalSets += normalSets;
+    }
+    for (const [tpl, item] of perWorkout) {
+      if (!byTpl.has(tpl)) byTpl.set(tpl, { templateId: tpl, title: item.title, sessions: [] });
+      const entry = byTpl.get(tpl);
+      if (item.title && item.title !== tpl) entry.title = item.title;
+      entry.sessions.push({ t, date: new Date(t).toISOString().slice(0, 10),
+        e1rm: +item.best.e1rm.toFixed(1), topWeightKg: item.best.weightKg,
+        topReps: item.best.reps, normalSets: item.normalSets });
+    }
+  }
+  const items = [...byTpl.values()].map(entry => {
+    const sessions = entry.sessions.sort((a, b) => a.t - b.t).slice(-4);
+    const latest = sessions[sessions.length - 1];
+    const prior = sessions.slice(0, -1);
+    const spanDays = sessions.length > 1 ? Math.round((latest.t - sessions[0].t) / 86400000) : 0;
+    const ageDays = Math.round((now - latest.t) / 86400000);
+    const priorMean = prior.length ? prior.reduce((n, s) => n + s.e1rm, 0) / prior.length : null;
+    const changePct = priorMean ? +(((latest.e1rm / priorMean) - 1) * 100).toFixed(1) : null;
+    const priorTopReps = prior.map(s => s.topReps).sort((a, b) => a - b);
+    const priorMedianReps = priorTopReps.length ? priorTopReps[Math.floor(priorTopReps.length / 2)] : null;
+    let decision, reason, suggestedStepKg = null;
+    if (sessions.length < 3) {
+      decision = 'insufficient_evidence';
+      reason = `Only ${sessions.length} comparable weighted session(s) recorded; at least 3 are required.`;
+    } else if (ageDays > 56) {
+      decision = 'insufficient_evidence';
+      reason = `Latest comparable session was ${ageDays} days ago (${latest.date}); evidence older than 56 days is not used for a next-session call.`;
+    } else if (!truncated && spanDays >= 14 && changePct !== null && changePct >= 5 &&
+        latest.topReps >= priorMedianReps) {
+      const step = Math.min(2.5, Math.floor(latest.topWeightKg * 0.05 * 2) / 2);
+      if (step >= 0.5) {
+        decision = 'small_increase_justified';
+        suggestedStepKg = step;
+        reason = `Latest best-set estimate is ${changePct}% above the mean of the previous ${prior.length} comparable sessions over ${spanDays} days, with top-set reps not lower. Observed performance supports testing a small increase of +${step} kg if technique and effort were comparable.`;
+      } else {
+        decision = 'hold';
+        reason = 'Observed performance rose, but the latest top weight is too light for a 0.5 kg step under the 5% cap, so the rule does not support an increase.';
+      }
+    } else {
+      decision = 'hold';
+      reason = truncated
+        ? 'Workout coverage is truncated, so an increase is not supported from possibly incomplete history. Hold means only that this rule did not support an increase, not a safety judgement.'
+        : spanDays < 14
+          ? `Comparable sessions span only ${spanDays} day(s); at least 14 days are required before an increase can be supported. Hold means only that this rule did not support an increase, not a safety judgement.`
+          : `Latest best-set estimate is ${changePct}% versus the mean of the previous ${prior.length} comparable sessions; the rule requires at least +5% with top-set reps not lower. Hold means only that this rule did not support an increase, not a safety judgement.`;
+    }
+    return { templateId: entry.templateId, title: entry.title, decision, reason,
+      sessionsUsed: sessions.length, spanDays, latestDate: latest.date, ageDays,
+      latestTopSet: { weightKg: latest.topWeightKg, reps: latest.topReps },
+      changePctVsPrior: changePct, suggestedStepKg,
+      sessions: sessions.map(({ date, e1rm, topWeightKg, topReps, normalSets }) =>
+        ({ date, e1rm, topWeightKg, topReps, normalSets })) };
+  }).sort((a, b) => (b.latestDate < a.latestDate ? -1 : b.latestDate > a.latestDate ? 1 : b.sessionsUsed - a.sessionsUsed))
+    .slice(0, 6);
+  return { readOnly: true, truncated, workoutsRead: (workouts || []).length, items,
+    rule: 'Per exercise template, comparable sessions are workouts with at least one normal weighted set (weight and reps recorded); bodyweight and unweighted sets are excluded. A decision needs at least 3 comparable sessions and a latest session within 56 days. A small increase is supported only when sessions span at least 14 days, the latest best-set Epley estimate is at least 5% above the mean of the previous comparable sessions, top-set reps are not lower than the prior median, and workout coverage is not truncated. Suggested step is capped at the smaller of 2.5 kg and 5% of the latest top weight, rounded down to 0.5 kg.',
+    limitations: ['Read-only evidence only: no routine is inferred and nothing can be written from this card.',
+      'Estimates use the Epley formula on the best recorded normal set; they are not measured one-rep maxima.',
+      'No effort/RPE, technique, readiness, recovery, sleep, heart-rate, HRV or diet data are available, so this cannot establish that an increase is safe or will succeed.',
+      'Hold means only that this rule did not support an increase; it is not a safety or coaching judgement.'] };
+}
 function buildReview(workouts, routines, opts = {}) {
   const requestedRoutineId = String(opts.routineId ?? '');
   const routine = requestedRoutineId
@@ -354,7 +443,8 @@ function buildReview(workouts, routines, opts = {}) {
     setCompletion: metric(current.length && plannedSets ? +((completedSets / (plannedSets * current.length)) * 100).toFixed(1) : null, { completedSets, plannedSetsPerWorkout: plannedSets, workouts: current.length }, 'Matched normal working sets with recorded reps, capped at planned sets per exercise template, divided by planned normal sets across Confirmed workouts.', [...limitations, 'Only matching exercise-template IDs count, and extra performed sets are excluded. A recorded set is treated as completed; partial reps and effort are unavailable.']),
     comparableVolumeTrend: metric(currentN && priorN ? +((volume(current) / currentN / (volume(prior) / priorN) - 1) * 100).toFixed(1) : null, { currentSets: currentN, priorSets: priorN }, 'Percent change in average recorded normal-set kg×reps versus the immediately preceding equal-length window.', [...limitations, 'Compares aggregate recorded kg×reps and does not normalize exercise variants or equipment.']),
     recordedProgress: metric(null, { recordedSets: currentN }, 'No progress estimate is emitted yet; value is reserved until comparable exercise-specific records are available.', [...limitations, 'Current implementation abstains because mixed exercise records are not safely comparable.'])
-  }, matchingSummary: { confirmed: matches.filter(m => m.status === 'Confirmed').length, estimated: matches.filter(m => m.status === 'Estimated').length, ambiguous: matches.filter(m => m.status === 'Ambiguous').length, unmatched: matches.filter(m => m.status === 'Unmatched').length }, proposals };
+  }, matchingSummary: { confirmed: matches.filter(m => m.status === 'Confirmed').length, estimated: matches.filter(m => m.status === 'Estimated').length, ambiguous: matches.filter(m => m.status === 'Ambiguous').length, unmatched: matches.filter(m => m.status === 'Unmatched').length }, proposals,
+    nextSessionEvidence: routine ? null : nextSessionEvidence(workouts, { now, truncated: !!coverage.workouts?.truncated }) };
 }
 function exerciseSeries(workouts) {
   const byTpl = new Map();
@@ -1236,4 +1326,4 @@ const server = (CFG.tlsCert && CFG.tlsKey)
 
 if (require.main === module) server.listen(CFG.port, () =>
   audit('listening', { port: CFG.port, prod: CFG.prod, tls: !!CFG.tlsCert }));
-module.exports = { server, store, writableRoutine, canonicalHash, validateChange, applyChange, diffOnlyIntended, diagnose, normalizeWorkouts, normalizeRoutines, seedPlan, SEED_MARKER, seedUiVisible, buildReview, matchWorkoutsToRoutine, fetchAllPages };
+module.exports = { server, store, writableRoutine, canonicalHash, validateChange, applyChange, diffOnlyIntended, diagnose, normalizeWorkouts, normalizeRoutines, seedPlan, SEED_MARKER, seedUiVisible, buildReview, matchWorkoutsToRoutine, fetchAllPages, nextSessionEvidence };

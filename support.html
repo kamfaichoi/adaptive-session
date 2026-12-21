@@ -53,6 +53,19 @@ are not safely comparable for recorded progress, so that metric abstains.
 Review still shows match states, coverage, and the reason a value is
 unavailable. Next Block proposes no change when its evidence is insufficient.</p>
 
+<h2>What if my account has no routine?</h2>
+<p>The app does not infer a routine and cannot write anything. Instead it
+shows a read-only <strong>Next-session evidence</strong> card: per exercise,
+comparable sessions are workouts with at least one normal weighted set for
+the same exercise (bodyweight and unweighted sets are excluded), with each
+session's date, best set, and estimate shown. A call needs at least 3
+comparable sessions and a latest session within 56 days, otherwise it
+abstains as insufficient evidence. A small increase is supported only when
+sessions span at least 14 days, the latest estimate is at least 5% above
+the mean of previous comparable sessions, top-set reps are not lower, and
+workout coverage is not truncated. Otherwise it says hold, which means
+only that the rule did not support an increase, not a safety judgement.</p>
+
 <h2>What is Next Block?</h2>
 <p>Next Block shows each proposed routine change as an individual diff with
 supporting evidence. You can accept or reject each item. Only accepted,
