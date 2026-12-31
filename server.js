@@ -338,7 +338,8 @@ function nextSessionEvidence(workouts, opts = {}) {
       decision = 'insufficient_evidence';
       reason = `Latest comparable session was ${ageDays} days ago (${latest.date}); evidence older than 56 days is not used for a next-session call.`;
     } else if (!truncated && spanDays >= 14 && changePct !== null && changePct >= 5 &&
-        latest.topReps >= priorMedianReps) {
+        latest.topReps >= priorMedianReps &&
+        !(prior.length && latest.e1rm < prior[prior.length - 1].e1rm)) {
       const step = Math.min(2.5, Math.floor(latest.topWeightKg * 0.05 * 2) / 2);
       if (step >= 0.5) {
         decision = 'small_increase_justified';
@@ -352,6 +353,8 @@ function nextSessionEvidence(workouts, opts = {}) {
       decision = 'hold';
       reason = truncated
         ? 'Workout coverage is truncated, so an increase is not supported from possibly incomplete history. Hold means only that this rule did not support an increase, not a safety judgement.'
+        : (prior.length && latest.e1rm < prior[prior.length - 1].e1rm && changePct !== null && changePct >= 5)
+          ? `Latest best-set estimate (${latest.e1rm}) is below the immediately previous comparable session (${prior[prior.length - 1].e1rm}), so an increase is not supported even though the latest estimate is ${changePct}% above the prior mean. Hold means only that this rule did not support an increase, not a safety judgement.`
         : spanDays < 14
           ? `Comparable sessions span only ${spanDays} day(s); at least 14 days are required before an increase can be supported. Hold means only that this rule did not support an increase, not a safety judgement.`
           : `Latest best-set estimate is ${changePct}% versus the mean of the previous ${prior.length} comparable sessions; the rule requires at least +5% with top-set reps not lower. Hold means only that this rule did not support an increase, not a safety judgement.`;
@@ -365,7 +368,7 @@ function nextSessionEvidence(workouts, opts = {}) {
   }).sort((a, b) => (b.latestDate < a.latestDate ? -1 : b.latestDate > a.latestDate ? 1 : b.sessionsUsed - a.sessionsUsed))
     .slice(0, 6);
   return { readOnly: true, truncated, workoutsRead: (workouts || []).length, items,
-    rule: 'Per exercise template, comparable sessions are workouts with at least one normal weighted set (weight and reps recorded); bodyweight and unweighted sets are excluded. A decision needs at least 3 comparable sessions and a latest session within 56 days. A small increase is supported only when sessions span at least 14 days, the latest best-set Epley estimate is at least 5% above the mean of the previous comparable sessions, top-set reps are not lower than the prior median, and workout coverage is not truncated. Suggested step is capped at the smaller of 2.5 kg and 5% of the latest top weight, rounded down to 0.5 kg.',
+    rule: 'Per exercise template, comparable sessions are workouts with at least one normal weighted set (weight and reps recorded); bodyweight and unweighted sets are excluded. A decision needs at least 3 comparable sessions and a latest session within 56 days. A small increase is supported only when sessions span at least 14 days, the latest best-set Epley estimate is at least 5% above the mean of the previous comparable sessions, the latest estimate is not below the immediately previous comparable session, top-set reps are not lower than the prior median, and workout coverage is not truncated. Suggested step is capped at the smaller of 2.5 kg and 5% of the latest top weight, rounded down to 0.5 kg.',
     limitations: ['Read-only evidence only: no routine is inferred and nothing can be written from this card.',
       'Estimates use the Epley formula on the best recorded normal set; they are not measured one-rep maxima.',
       'No effort/RPE, technique, readiness, recovery, sleep, heart-rate, HRV or diet data are available, so this cannot establish that an increase is safe or will succeed.',
@@ -453,14 +456,18 @@ function exerciseSeries(workouts) {
     if (!Number.isFinite(t)) continue;
     for (const ex of w.exercises) {
       const tpl = ex.exercise_template_id; if (!tpl) continue;
-      let best = 0;
+      let best = 0, bestReps = 0, nonBestReps = 0;
       for (const set of ex.sets || []) {
         if (set.type && set.type !== 'normal') continue;
-        if (set.weight_kg > 0 && set.reps > 0) best = Math.max(best, epley(set.weight_kg, set.reps));
+        if (set.weight_kg > 0 && set.reps > 0) {
+          const est = epley(set.weight_kg, set.reps);
+          if (est > best) { nonBestReps += bestReps; best = est; bestReps = set.reps; }
+          else nonBestReps += set.reps;
+        }
       }
       if (!best) continue;
       if (!byTpl.has(tpl)) byTpl.set(tpl, { templateId: tpl, title: ex.title || tpl, points: [] });
-      byTpl.get(tpl).points.push({ t, e1rm: best });
+      byTpl.get(tpl).points.push({ t, e1rm: best, nonBestReps });
     }
   }
   for (const v of byTpl.values()) v.points.sort((a, b) => a.t - b.t);
@@ -486,14 +493,24 @@ function diagnose(workouts, routines) {
     const mean = a => a.reduce((x, y) => x + y.e1rm, 0) / a.length;
     const recent = pts.slice(-3), prior = pts.slice(-6, -3);
     const recentVsPriorPct = prior.length === 3 ? (mean(recent) / mean(prior) - 1) * 100 : null;
+    // Completion-trend gate (2026-12-31 fix, Astra round-4 lever 2): mean
+    // non-best-set reps in the recent 3 sessions vs the prior 3. A decline
+    // of 10% or more blocks a plateau proposal even when the best set is
+    // flat; single-set sessions carry no non-best evidence and skip the gate.
+    const meanNb = a => a.reduce((x, y) => x + (y.nonBestReps || 0), 0) / a.length;
+    const completionRecentVsPriorPct = (prior.length === 3 && meanNb(prior) > 0)
+      ? (meanNb(recent) / meanNb(prior) - 1) * 100 : null;
+    const completionDeclining = completionRecentVsPriorPct !== null && completionRecentVsPriorPct <= -10;
     let verdict = 'insufficient';
     if (pts.length >= 6 && spanDays >= 21) {
       verdict = (slope <= 0.5 && recentVsPriorPct !== null && recentVsPriorPct <= 1.5)
-        ? 'plateau' : (slope > 0.5 ? 'progressing' : 'maintain');
+        ? (completionDeclining ? 'plateau-completion-declining' : 'plateau')
+        : (slope > 0.5 ? 'progressing' : 'maintain');
     }
     return { templateId: v.templateId, title: v.title, sessions: pts.length,
       spanDays: Math.round(spanDays), slopePctPerWeek: +slope.toFixed(2),
       recentVsPriorPct: recentVsPriorPct === null ? null : +recentVsPriorPct.toFixed(2),
+      completionRecentVsPriorPct: completionRecentVsPriorPct === null ? null : +completionRecentVsPriorPct.toFixed(2),
       latestE1rm: pts.length ? +pts[pts.length - 1].e1rm.toFixed(1) : null, verdict };
   }).sort((a, b) => b.sessions - a.sessions);
   const plateaus = series.filter(x => x.verdict === 'plateau');
@@ -530,7 +547,7 @@ function diagnose(workouts, routines) {
     : series.some(x => x.verdict === 'progressing') ? 'progressing'
     : series.some(x => x.sessions >= 6) ? 'maintain' : 'insufficient');
   return { status, maintain: !proposal, exercises: series.slice(0, 8), proposal,
-    rule: 'Rule-based plateau signal (heuristic, not a coaching/medical judgement) = >=6 sessions over >=21 days, e1RM slope <= +0.5%/week, recent-3 within +1.5% of prior-3. Insufficient evidence => maintain, no write.' };
+    rule: 'Rule-based plateau signal (heuristic, not a coaching/medical judgement) = >=6 sessions over >=21 days, e1RM slope <= +0.5%/week, recent-3 within +1.5% of prior-3, and non-best-set completion not declining (recent-3 mean non-best reps within -10% of prior-3; a larger decline yields plateau-completion-declining and no proposal). Insufficient evidence => maintain, no write.' };
 }
 
 // ---------- own-account test-data seeding (explicitly labelled, cleanable) ----------
