@@ -115,7 +115,7 @@ connection. The two paths are labelled separately.</p>
 <h2>How do I disconnect?</h2>
 <p>Disconnect deletes the stored account/token record, all sessions and
 apply/undo records for that Hevy account, and clears the current session
-cookie. It does not reverse changes already written to Hevy. See the
+cookie. Because disconnect deletes the saved apply snapshots, it also removes the ability to undo those applies. It does not reverse changes already written to Hevy. See the
 <a href="privacy.html">privacy policy</a> for details.</p>
 
 <h2>Reporting a problem</h2>

@@ -3166,8 +3166,16 @@
         '<p class="screen-subtitle">Minimal per-item adjustments · DEMO sandbox</p>' +
       '</div>';
 
+    const benchItem = r.items.find(function(it) { return it.id === "ul_bp"; });
+    const benchSessionDates = benchItem && Array.isArray(benchItem.timestamps) ? benchItem.timestamps.map(function(t) {
+      const parts = String(t).slice(0, 10).split("-");
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return months[Number(parts[1]) - 1] + " " + Number(parts[2]) + ", " + parts[0];
+    }) : [];
+    const benchDatesText = benchSessionDates.length ? benchSessionDates.join(", ") : "dates unavailable";
+    const benchLatestTwoText = benchSessionDates.length >= 2 ? benchSessionDates.slice(-2).join(" and ") : "the latest two sessions";
     const decisionTrace = r.id === "ul_4d" ? '<section class="card" aria-label="Decision Trace — DEMO synthetic data"><h2 class=section-title>Decision Trace — DEMO synthetic data</h2>' +
-      '<p class=detail-text><strong>Evidence:</strong> Barbell Bench Press has 4 confirmed exposures and 16/16 planned work sets recorded. Its latest two sessions were 4/4 sets at 8 reps (top of 6–8) at 80 kg. Selected Routine Match Share is 14 of 16 planned sessions (87.5%).</p>' +
+      '<p class=detail-text><strong>Evidence:</strong> Barbell Bench Press has 4 confirmed exposures and 16/16 planned work sets recorded. Sessions: ' + esc(benchDatesText) + ' — 4 sets at 80 kg in each session. Its latest two sessions (' + esc(benchLatestTwoText) + ') were 4/4 sets at 8 reps (top of 6–8) at 80 kg. Selected Routine Match Share is 14 of 16 planned sessions (87.5%).</p>' +
       '<p class=detail-text><strong>Supports:</strong> Recorded execution at the rep-range top supports the smallest bounded load increase.</p>' +
       '<p class=detail-text><strong>Cannot establish:</strong> Readiness/recovery, effort/RPE, technique, injury risk, or whether +2.5 kg will succeed. No sleep, HR, HRV, or diet data are available. Standing Calf Raise (0 exposures) and Incline Dumbbell Press (ambiguous implement split) cannot support a change and stay held.</p>' +
       '<p class=detail-text><strong>Proposed action:</strong> Bench Press 80 → 82.5 kg; sets and reps stay 4 × 6–8. You accept or reject each item; nothing is auto-applied.</p>' +

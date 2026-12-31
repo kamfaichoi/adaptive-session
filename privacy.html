@@ -37,7 +37,7 @@
 <p>Workout and routine content is fetched when needed for the review; routine snapshots and apply/undo records remain in server storage until removed and currently have no automatic expiry. Disconnect removes account-linked apply/undo records and sessions along with the stored tokens. The app does not sell this data, use advertising or analytics trackers, or use Hevy data to train AI models.</p>
 
 <h2>Disconnecting</h2>
-<p>In the connected app, open Settings and choose <strong>Disconnect Hevy</strong>. This deletes the stored account/token record, all sessions and apply/undo records for that Hevy account, and clears the current session cookie. Disconnect does not reverse changes already written to Hevy.</p>
+<p>In the connected app, open Settings and choose <strong>Disconnect Hevy</strong>. This deletes the stored account/token record, all sessions and apply/undo records for that Hevy account, and clears the current session cookie. Because disconnect deletes the saved apply snapshots, disconnecting also removes the ability to undo those applies. Disconnect does not reverse changes already written to Hevy.</p>
 
 <h2>Security</h2>
 <p>The OAuth client secret and tokens remain on the server. Read proxy access is restricted to an endpoint allowlist. Routine writes are baseline-checked and bounded by server validation, with read-back verification and guarded undo. The production app is served over HTTPS.</p>

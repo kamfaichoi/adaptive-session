@@ -22,8 +22,8 @@ Capture the three named PNGs from the live app at `https://20.2.82.193.sslip.io/
 
 - **File:** `03-next-block-demo.png`
 - **Screen:** Next Block tab in the DEMO track.
-- **Show:** Per-item proposals and diffs, Accept and Reject controls, batch action, and the simulated/read-back or undo state. Keep the DEMO and simulated-write disclosure visible.
-- **Caption:** “Next Block presents per-item changes for review. Accept, reject, batch apply, read-back, and undo are simulated in this synthetic DEMO and do not change a Hevy account.”
+- **Show:** The worked decision — Decision Trace (evidence, proposed action, verification, sensitivity), the Bench Press 80 → 82.5 kg per-item diff with Accept and Reject controls, batch action, and the simulated/read-back or undo state. Keep the DEMO and simulated-write disclosure visible.
+- **Caption:** “Next Block presents one reproducible decision: Bench Press 80 → 82.5 kg after the latest two sessions topped the 6–8 rep range, with Calf Raise held for lack of evidence. Accept, reject, batch apply, read-back, and undo are simulated in this synthetic DEMO and do not change a Hevy account.”
 - **Alt text:** “Synthetic DEMO Next Block with proposal diffs, accept and reject controls, and simulated batch write-back and undo.”
 
 ## Capture checks
